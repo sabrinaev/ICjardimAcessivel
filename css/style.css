@@ -99,7 +99,7 @@ main:focus {
 .card-planta:focus-within,
 .planta-card:focus-within,
 .planta-item:focus-within {
-    outline: 2px solid #1B4332;
+    outline: 4px solid #1B4332;
     outline-offset: 4px;
     background-color: #F8F9FA;
 }
@@ -222,6 +222,10 @@ input[type="search"] {
     border: none;
     font-size: 1rem;
     min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
 }
 
 .audioDescricao {
@@ -527,12 +531,48 @@ input[type="search"] {
 
 .card-planta,
 .planta-card {
+    position: relative;
     background: #FFFFFF;
     border: 1px solid #DEE2E6;
     border-radius: 12px;
     padding: 20px;
     text-align: center;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    cursor: pointer;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-planta:hover,
+.planta-card:hover {
+    border-color: #1B4332;
+    box-shadow: 0 4px 12px rgba(27, 67, 50, 0.12);
+}
+
+.card-planta:hover .saberMais,
+.card-planta:focus-within .saberMais {
+    background-color: #198754;
+}
+
+.link-card-planta {
+    color: #1B4332;
+    text-decoration: none;
+}
+
+.link-card-planta::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+}
+
+.link-card-planta:focus-visible {
+    outline: none;
+}
+
+@media (forced-colors: active) {
+    .link-card-planta:focus-visible {
+        outline: 3px solid CanvasText;
+    }
 }
 
 .card-planta img,

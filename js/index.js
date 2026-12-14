@@ -88,13 +88,16 @@ function renderizarCatalogo(plantas) {
         const nomePlanta = planta.nome || "Planta sem identificação";
         const nomeCientifico = planta.nomeCientifico || "Nome científico não registrado";
         const possuiImagemReal = Boolean(planta.imagemUrl && planta.imagemUrl.trim() !== "");
+        const destinoPlanta = `planta.html?id=${encodeURIComponent(planta.id)}`;
+        const idCientifico = `cientifico-planta-${planta.id}`;
 
         const cardArticle = document.createElement("article");
         cardArticle.className = "card-planta";
 
         const img = document.createElement("img");
         img.src = possuiImagemReal ? planta.imagemUrl.trim() : "imagens/logo.png";
-        img.alt = possuiImagemReal ? `${nomePlanta} no Jardim Sensorial da ADEVITA` : "";
+        // Miniatura decorativa no card para evitar que o TalkBack repita o nome da planta antes do cabeçalho
+        img.alt = "";
         img.loading = "lazy";
         img.addEventListener("error", () => {
             img.src = "imagens/logo.png";
@@ -102,27 +105,37 @@ function renderizarCatalogo(plantas) {
         });
 
         const h3 = document.createElement("h3");
-        h3.textContent = nomePlanta;
+        const linkPlanta = document.createElement("a");
+        linkPlanta.href = destinoPlanta;
+        linkPlanta.className = "link-card-planta";
+        linkPlanta.textContent = nomePlanta;
+        linkPlanta.setAttribute("aria-describedby", idCientifico);
+        h3.appendChild(linkPlanta);
 
         const pCientifico = document.createElement("p");
+        pCientifico.id = idCientifico;
         const emCientifico = document.createElement("em");
         emCientifico.setAttribute("lang", "la");
         emCientifico.textContent = nomeCientifico;
         pCientifico.appendChild(emCientifico);
 
-        const botao = document.createElement("button");
-        botao.type = "button";
-        botao.className = "btn-pesquisar saberMais";
-        botao.textContent = "Saber Mais";
-        botao.setAttribute("aria-label", `Saber mais sobre ${nomePlanta}`);
-        botao.addEventListener("click", () => {
-            window.location.href = `planta.html?id=${encodeURIComponent(planta.id)}`;
+        const ctaVisual = document.createElement("span");
+        ctaVisual.className = "btn-pesquisar saberMais";
+        ctaVisual.setAttribute("aria-hidden", "true");
+        ctaVisual.textContent = "Saber Mais";
+
+        cardArticle.addEventListener("click", (evento) => {
+            const selecaoTexto = window.getSelection && window.getSelection().toString();
+            if (selecaoTexto) return;
+            if (!evento.target.closest("a")) {
+                linkPlanta.click();
+            }
         });
 
         cardArticle.appendChild(img);
         cardArticle.appendChild(h3);
         cardArticle.appendChild(pCientifico);
-        cardArticle.appendChild(botao);
+        cardArticle.appendChild(ctaVisual);
 
         divListaPlantas.appendChild(cardArticle);
     });
