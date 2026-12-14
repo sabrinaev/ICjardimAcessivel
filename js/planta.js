@@ -69,14 +69,19 @@ async function carregarDetalhesInformacoes() {
         const imgEl = document.getElementById("imagemPlanta");
         if (imgEl) {
             const possuiImagemReal = Boolean(planta.imagemUrl && planta.imagemUrl.trim() !== "");
-            imgEl.src = possuiImagemReal ? planta.imagemUrl.trim() : "imagens/logo.png";
+            imgEl.onerror = () => {
+                imgEl.onerror = null;
+                imgEl.src = "imagens/logo.png";
+                imgEl.alt = "";
+                imgEl.hidden = false;
+            };
+            imgEl.onload = () => {
+                imgEl.hidden = false;
+            };
             imgEl.alt = possuiImagemReal
                 ? `${planta.nome || "Planta"} no Jardim Sensorial da ADEVITA`
                 : "";
-            imgEl.addEventListener("error", () => {
-                imgEl.src = "imagens/logo.png";
-                imgEl.alt = "";
-            });
+            imgEl.src = possuiImagemReal ? planta.imagemUrl.trim() : "imagens/logo.png";
         }
 
         document.getElementById("nomePlanta").textContent = formatarCampoOpcional(planta.nome);
@@ -104,11 +109,11 @@ function configurarAudioDescricao() {
     const btnAudio = document.querySelector(".audioDescricao");
     if (!btnAudio) return;
 
-    const textoInicialBotao = btnAudio.textContent.trim() || "Modo de Leitura";
+    const textoInicialBotao = "Ouvir Audiodescrição";
 
     function atualizarBotaoAudio(falando) {
         btnAudio.setAttribute("aria-pressed", falando ? "true" : "false");
-        btnAudio.textContent = falando ? "Parar Leitura" : textoInicialBotao;
+        btnAudio.textContent = falando ? "Parar Audiodescrição" : textoInicialBotao;
     }
 
     btnAudio.addEventListener("click", () => {
@@ -174,7 +179,15 @@ function configurarVideoLibras(planta) {
 
     const urlEmbed = converterUrlYoutubeParaEmbed(urlEscolhida);
     if (iframeLibras.src !== urlEmbed) {
-        iframeLibras.src = urlEmbed;
+        try {
+            if (iframeLibras.contentWindow && iframeLibras.contentWindow.location) {
+                iframeLibras.contentWindow.location.replace(urlEmbed);
+            } else {
+                iframeLibras.src = urlEmbed;
+            }
+        } catch (_) {
+            iframeLibras.src = urlEmbed;
+        }
     }
 
     if (planta && planta.nome) {

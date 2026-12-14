@@ -3,8 +3,11 @@ package com.cefet.plantae_acessivel.service;
 import com.cefet.plantae_acessivel.dto.TarefaDTO;
 import com.cefet.plantae_acessivel.entity.Manutencao;
 import com.cefet.plantae_acessivel.entity.Tarefa;
+import com.cefet.plantae_acessivel.entity.TarefaJardim;
 import com.cefet.plantae_acessivel.repository.ManutencaoRepository;
+import com.cefet.plantae_acessivel.repository.TarefaJardimRepository;
 import com.cefet.plantae_acessivel.repository.TarefaRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -24,10 +27,20 @@ public class TarefaService {
 
     private final TarefaRepository repository;
     private final ManutencaoRepository manutencaoRepository;
+    private final TarefaJardimRepository tarefaJardimRepository;
 
     public TarefaService(TarefaRepository repository, ManutencaoRepository manutencaoRepository) {
+        this(repository, manutencaoRepository, null);
+    }
+
+    @Autowired
+    public TarefaService(
+            TarefaRepository repository,
+            ManutencaoRepository manutencaoRepository,
+            TarefaJardimRepository tarefaJardimRepository) {
         this.repository = repository;
         this.manutencaoRepository = manutencaoRepository;
+        this.tarefaJardimRepository = tarefaJardimRepository;
     }
 
     @Transactional(readOnly = true)
@@ -86,6 +99,16 @@ public class TarefaService {
 
     @Transactional
     public void excluir(Long id) {
+        if (!repository.existsById(id)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Tarefa não encontrada.");
+        }
+        if (tarefaJardimRepository != null) {
+            List<TarefaJardim> vinculos = tarefaJardimRepository.findByTarefaId(id);
+            if (!vinculos.isEmpty()) {
+                tarefaJardimRepository.deleteAll(vinculos);
+                tarefaJardimRepository.flush();
+            }
+        }
         repository.deleteById(id);
     }
 

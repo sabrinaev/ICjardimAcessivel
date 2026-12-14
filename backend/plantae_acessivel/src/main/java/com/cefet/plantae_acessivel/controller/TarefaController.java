@@ -44,7 +44,7 @@ public class TarefaController {
     }
 
     @PutMapping("/{id}")
-    public TarefaDTO atualizar(@PathVariable Long id, @RequestBody TarefaDTO dto) {
+    public TarefaDTO atualizar(@PathVariable Long id, @Valid @RequestBody TarefaDTO dto) {
         return service.atualizar(id, dto);
     }
 }

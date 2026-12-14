@@ -23,7 +23,13 @@ function anunciarParaLeitorDeTela(mensagem) {
 
 document.addEventListener("DOMContentLoaded", () => {
     PLANTAE_AUTH.renderizarMenuSuperior(menuSuperior, { pagina: "catalogo" });
-    buscarPlantasDoServidor();
+
+    const params = new URLSearchParams(window.location.search);
+    const termoUrl = params.get("pesquisa") || "";
+    if (inputPesquisa && termoUrl) {
+        inputPesquisa.value = termoUrl;
+    }
+    buscarPlantasDoServidor(termoUrl);
 });
 
 async function buscarPlantasDoServidor(termoPesquisa = "") {

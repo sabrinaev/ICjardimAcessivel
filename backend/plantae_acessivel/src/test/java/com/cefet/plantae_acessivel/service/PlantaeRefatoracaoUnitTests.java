@@ -7,10 +7,12 @@ import com.cefet.plantae_acessivel.dto.PlantaDTO;
 import com.cefet.plantae_acessivel.dto.TarefaDTO;
 import com.cefet.plantae_acessivel.entity.Manutencao;
 import com.cefet.plantae_acessivel.entity.Planta;
+import com.cefet.plantae_acessivel.entity.Tag;
 import com.cefet.plantae_acessivel.entity.Tarefa;
 import com.cefet.plantae_acessivel.repository.JardimRepository;
 import com.cefet.plantae_acessivel.repository.ManutencaoRepository;
 import com.cefet.plantae_acessivel.repository.PlantaRepository;
+import com.cefet.plantae_acessivel.repository.TagRepository;
 import com.cefet.plantae_acessivel.repository.TarefaRepository;
 import com.cefet.plantae_acessivel.security.AuthTokenService;
 import org.junit.jupiter.api.Test;
@@ -167,12 +169,53 @@ class PlantaeRefatoracaoUnitTests {
         assertEquals("A cada 4 dias", bancoSimulado.get(0).getRega());
         assertEquals("planta.html?id=1", r1.getItens().get(0).getCaminhoNfc());
 
-        // Reenviando com foto nova do site do PET -> deve atualizar em vez de falhar!
+        // Reenviando com foto nova e novo intervalo de rega -> deve atualizar foto e texto padrao de rega!
         p1.setImagemUrl("https://pet.timoteo/wp-content/uploads/2026/12/lavanda.jpg");
+        p1.setIntervaloRegaDias(7);
         LotePlantasResultadoDTO r2 = service.cadastrarEmLote(List.of(p1));
         assertEquals(0, r2.getCadastradas());
         assertEquals(1, r2.getAtualizadas());
         assertEquals("https://pet.timoteo/wp-content/uploads/2026/12/lavanda.jpg", bancoSimulado.get(0).getImagemUrl());
+        assertEquals("A cada 7 dias", bancoSimulado.get(0).getRega());
+    }
+
+    @Test
+    void deveRegistrarChuvaManualApenasQuandoHouverPlantaPendenteEmCanteiroAberto() {
+        PlantaRepository plantaRepo = Mockito.mock(PlantaRepository.class);
+        ManutencaoRepository manutencaoRepo = Mockito.mock(ManutencaoRepository.class);
+        TarefaService tarefaService = Mockito.mock(TarefaService.class);
+        ClimaTimoteoService climaService = Mockito.mock(ClimaTimoteoService.class);
+
+        LocalDate hoje = LocalDate.now(ZONA_BR);
+        List<Manutencao> historico = new ArrayList<>();
+
+        Planta plantaEmDia = new Planta();
+        plantaEmDia.setId(1L);
+        plantaEmDia.setNome("Alecrim");
+        plantaEmDia.setIntervaloRegaDias(3);
+        plantaEmDia.setRecebeChuva(true);
+        plantaEmDia.setDataUltimaRega(hoje);
+        plantaEmDia.setDataProximaRega(hoje.plusDays(3));
+
+        when(plantaRepo.findAllByOrderByNomeAsc()).thenReturn(List.of(plantaEmDia));
+        when(manutencaoRepo.save(any(Manutencao.class))).thenAnswer(inv -> {
+            Manutencao m = inv.getArgument(0);
+            historico.add(m);
+            return m;
+        });
+
+        CuidadosService cuidadosService = new CuidadosService(plantaRepo, manutencaoRepo, tarefaService, climaService);
+
+        // Nenhuma planta precisava de rega hoje -> não deve sujar o histórico com "0 planta(s)"
+        Map<String, Object> semPendentes = cuidadosService.registrarChuvaManualHoje();
+        assertEquals(0, semPendentes.get("plantasReagendadas"));
+        assertTrue(historico.isEmpty());
+
+        // Agora a planta está com rega vencida hoje -> deve recalcular e gravar no histórico
+        plantaEmDia.setDataProximaRega(hoje);
+        Map<String, Object> comPendente = cuidadosService.registrarChuvaManualHoje();
+        assertEquals(1, comPendente.get("plantasReagendadas"));
+        assertEquals(1, historico.size());
     }
 
     @Test
@@ -207,5 +250,25 @@ class PlantaeRefatoracaoUnitTests {
         assertEquals(7, concluida.getIntervaloRecorrenciaDias());
         assertEquals(1, historicoSalvo.size());
         assertTrue(historicoSalvo.get(0).getDescricao().contains("Verificar plantas que precisam de poda"));
+    }
+
+    @Test
+    void deveLimparTagLegadaAntesDeExcluirPlanta() {
+        PlantaRepository plantaRepo = Mockito.mock(PlantaRepository.class);
+        JardimRepository jardimRepo = Mockito.mock(JardimRepository.class);
+        TagRepository tagRepo = Mockito.mock(TagRepository.class);
+
+        Tag tagAntiga = new Tag();
+        tagAntiga.setId("NFC001");
+
+        when(plantaRepo.existsById(5L)).thenReturn(true);
+        when(tagRepo.findByPlantaId(5L)).thenReturn(Optional.of(tagAntiga));
+
+        PlantaService plantaService = new PlantaService(plantaRepo, jardimRepo, tagRepo);
+        plantaService.excluir(5L);
+
+        Mockito.verify(tagRepo).delete(tagAntiga);
+        Mockito.verify(tagRepo).flush();
+        Mockito.verify(plantaRepo).deleteById(5L);
     }
 }

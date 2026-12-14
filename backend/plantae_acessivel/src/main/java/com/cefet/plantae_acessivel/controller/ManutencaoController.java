@@ -30,8 +30,8 @@ public class ManutencaoController {
         return service.cadastrar(dto);
     }
 
-   @PutMapping("/{id}")
-    public ManutencaoDTO atualizar(@PathVariable Long id, @RequestBody ManutencaoDTO dto) {
+    @PutMapping("/{id}")
+    public ManutencaoDTO atualizar(@PathVariable Long id, @Valid @RequestBody ManutencaoDTO dto) {
         return service.atualizar(id, dto);
     }
     @DeleteMapping("/{id}")

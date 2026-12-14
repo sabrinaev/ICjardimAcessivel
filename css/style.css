@@ -416,6 +416,10 @@ input[type="search"] {
 /* ===========================
    BOTÕES DE AÇÃO (TOUCH TARGETS >= 48PX)
 =========================== */
+[hidden] {
+    display: none !important;
+}
+
 .acoes {
     display: flex;
     gap: 8px;
@@ -423,7 +427,10 @@ input[type="search"] {
     flex-wrap: wrap;
 }
 
-.acoes button {
+.acoes button,
+.btn-ver,
+.btn-editar,
+.btn-excluir {
     border-radius: 8px;
     padding: 10px 16px;
     cursor: pointer;
@@ -433,17 +440,20 @@ input[type="search"] {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    transition: opacity 0.2s ease;
+    transition: opacity 0.2s ease, background-color 0.2s ease;
 }
 
-.acoes button:hover {
+.acoes button:hover,
+.btn-ver:hover,
+.btn-editar:hover,
+.btn-excluir:hover {
     opacity: 0.92;
 }
 
 .btn-ver {
     background-color: #198754;
     color: #FFFFFF;
-    border: 1px solid #146C43;
+    border: 2px solid #146C43;
 }
 
 .btn-editar {

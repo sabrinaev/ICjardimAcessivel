@@ -63,6 +63,7 @@
 
                     <label for="luminosidade">Luminosidade</label>
                     <select id="luminosidade" name="luminosidade">
+                        <option value="">Não informado</option>
                         <option value="Sol pleno">Sol pleno</option>
                         <option value="Meia sombra">Meia sombra</option>
                         <option value="Sombra">Sombra</option>
@@ -86,14 +87,6 @@
                         <input type="checkbox" id="recebeChuva" name="recebeChuva" checked>
                         <label for="recebeChuva">Canteiro aberto (recebe chuva natural — recalcula rega quando chover em Timóteo-MG)</label>
                     </div>
-
-                    <label for="rega">Texto de rega exibido ao visitante (opcional)</label>
-                    <input
-                        type="text"
-                        id="rega"
-                        name="rega"
-                        placeholder="Se deixar vazio, será gerado pelo intervalo (ex.: A cada 3 dias)"
-                    >
 
                     <label for="poda">Frequência de poda</label>
                     <input type="text" id="poda" name="poda" placeholder="Ex.: Poda leve mensal">

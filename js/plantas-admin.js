@@ -205,17 +205,13 @@ async function prepararEdicao(id) {
         document.getElementById("cientifico").value = planta.nomeCientifico || "";
         document.getElementById("familia").value = planta.familia || "";
         document.getElementById("descricao").value = planta.descricao || "";
-        document.getElementById("rega").value = planta.rega || "";
         document.getElementById("poda").value = planta.poda || "";
         document.getElementById("imagemUrl").value = planta.imagemUrl || "";
         document.getElementById("videoLibrasUrl").value = planta.videoLibrasUrl || "";
         document.getElementById("intervaloRegaDias").value =
             planta.intervaloRegaDias && planta.intervaloRegaDias > 0 ? planta.intervaloRegaDias : "";
         document.getElementById("recebeChuva").checked = planta.recebeChuva !== false;
-
-        if (planta.luminosidade) {
-            document.getElementById("luminosidade").value = planta.luminosidade;
-        }
+        document.getElementById("luminosidade").value = planta.luminosidade || "";
 
         plantaEmEdicaoId = planta.id;
         tituloCadastro.textContent = `Editando Planta: ${planta.nome}`;
@@ -258,6 +254,11 @@ if (formCadastro) {
         const valorIntervalo = document.getElementById("intervaloRegaDias").value.trim();
         const intervaloParsed = valorIntervalo !== "" ? parseInt(valorIntervalo, 10) : null;
 
+        const intervaloValido = intervaloParsed && intervaloParsed > 0 ? intervaloParsed : null;
+        const textoRegaPadrao = intervaloValido
+            ? (intervaloValido === 1 ? "Diariamente" : `A cada ${intervaloValido} dias`)
+            : null;
+
         const dadosDaPlanta = {
             id: plantaEmEdicaoId || null,
             nome: document.getElementById("nome").value.trim(),
@@ -265,9 +266,9 @@ if (formCadastro) {
             descricao: document.getElementById("descricao").value.trim(),
             familia: document.getElementById("familia").value.trim() || null,
             luminosidade: document.getElementById("luminosidade").value || null,
-            intervaloRegaDias: intervaloParsed && intervaloParsed > 0 ? intervaloParsed : null,
+            intervaloRegaDias: intervaloValido,
             recebeChuva: document.getElementById("recebeChuva").checked,
-            rega: document.getElementById("rega").value.trim() || null,
+            rega: textoRegaPadrao,
             poda: document.getElementById("poda").value.trim() || null,
             imagemUrl: document.getElementById("imagemUrl").value.trim() || null,
             videoLibrasUrl: document.getElementById("videoLibrasUrl").value.trim() || null

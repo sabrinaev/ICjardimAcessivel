@@ -124,7 +124,7 @@ const PLANTAE_AUTH = (() => {
 
     /**
      * Renderiza os botões do cabeçalho conforme o estado da sessão:
-     * - Deslogado: apenas "Catálogo" (se fora do index) e "Entrar"
+     * - Deslogado: "Catálogo" (se fora do index) e "Gestão" discreto (se fora do login)
      * - Logado: "Catálogo" (se fora do index), "Painel de Gestão" (se fora do painel) e "Sair"
      */
     function renderizarMenuSuperior(navEl, contexto = {}) {
@@ -157,11 +157,11 @@ const PLANTAE_AUTH = (() => {
             btnSair.addEventListener("click", () => encerrarSessao("index.html"));
             navEl.appendChild(btnSair);
         } else if (paginaAtual !== "login") {
-            const linkEntrar = document.createElement("a");
-            linkEntrar.href = "login.html";
-            linkEntrar.className = "btn-login-header";
-            linkEntrar.textContent = "Entrar";
-            navEl.appendChild(linkEntrar);
+            const linkGestao = document.createElement("a");
+            linkGestao.href = "login.html";
+            linkGestao.textContent = "Gestão";
+            linkGestao.setAttribute("aria-label", "Gestão — acesso restrito para equipe");
+            navEl.appendChild(linkGestao);
         }
     }
 

@@ -170,7 +170,10 @@ public class CuidadosService {
         for (Planta planta : plantas) {
             Integer intervalo = planta.getIntervaloRegaDias();
             boolean recebeChuva = planta.getRecebeChuva() == null || planta.getRecebeChuva();
-            if (intervalo != null && intervalo > 0 && recebeChuva) {
+            LocalDate proximaAtual = planta.getDataProximaRega();
+            boolean precisavaDeRega = proximaAtual == null || !proximaAtual.isAfter(hoje);
+
+            if (intervalo != null && intervalo > 0 && recebeChuva && precisavaDeRega) {
                 planta.setDataUltimaRega(hoje);
                 planta.setOrigemUltimaRega("CHUVA");
                 planta.setDataProximaRega(hoje.plusDays(intervalo));
@@ -179,15 +182,19 @@ public class CuidadosService {
             }
         }
 
-        registrarManutencaoInterna(
-                hoje,
-                "Chuva registrada manualmente: rega natural contabilizada e prazos recalculados para "
-                        + atualizadas + " planta(s) em canteiro aberto."
-        );
+        if (atualizadas > 0) {
+            registrarManutencaoInterna(
+                    hoje,
+                    "Chuva registrada manualmente: rega natural contabilizada e prazos recalculados para "
+                            + atualizadas + " planta(s) em canteiro aberto."
+            );
+        }
 
         return Map.of(
                 "plantasReagendadas", atualizadas,
-                "mensagem", "Chuva registrada! " + atualizadas + " planta(s) em canteiro aberto tiveram a próxima rega recalculada."
+                "mensagem", atualizadas == 0
+                        ? "Nenhuma planta em canteiro aberto precisava de rega hoje."
+                        : "Chuva registrada! " + atualizadas + " planta(s) em canteiro aberto tiveram a próxima rega recalculada."
         );
     }
 

@@ -6,6 +6,8 @@ import com.cefet.plantae_acessivel.entity.Jardim;
 import com.cefet.plantae_acessivel.entity.Planta;
 import com.cefet.plantae_acessivel.repository.JardimRepository;
 import com.cefet.plantae_acessivel.repository.PlantaRepository;
+import com.cefet.plantae_acessivel.repository.TagRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,10 +27,20 @@ public class PlantaService {
 
     private final PlantaRepository plantaRepository;
     private final JardimRepository jardimRepository;
+    private final TagRepository tagRepository;
 
     public PlantaService(PlantaRepository plantaRepository, JardimRepository jardimRepository) {
+        this(plantaRepository, jardimRepository, null);
+    }
+
+    @Autowired
+    public PlantaService(
+            PlantaRepository plantaRepository,
+            JardimRepository jardimRepository,
+            TagRepository tagRepository) {
         this.plantaRepository = plantaRepository;
         this.jardimRepository = jardimRepository;
+        this.tagRepository = tagRepository;
     }
 
     @Transactional(readOnly = true)
@@ -135,6 +147,12 @@ public class PlantaService {
         if (!plantaRepository.existsById(id)) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Planta não encontrada.");
         }
+        if (tagRepository != null) {
+            tagRepository.findByPlantaId(id).ifPresent(tag -> {
+                tagRepository.delete(tag);
+                tagRepository.flush();
+            });
+        }
         plantaRepository.deleteById(id);
     }
 
@@ -152,15 +170,12 @@ public class PlantaService {
         entity.setRecebeChuva(recebeChuva);
 
         Integer intervalo = dto.getIntervaloRegaDias();
-        String regaTexto = limparTextoOpcional(dto.getRega());
+        String regaTexto;
 
         if (intervalo != null && intervalo > 0) {
             Integer intervaloAnterior = entity.getIntervaloRegaDias();
             entity.setIntervaloRegaDias(intervalo);
-
-            if (regaTexto == null) {
-                regaTexto = (intervalo == 1) ? "Diariamente" : "A cada " + intervalo + " dias";
-            }
+            regaTexto = (intervalo == 1) ? "Diariamente" : "A cada " + intervalo + " dias";
 
             LocalDate hoje = LocalDate.now(ZONA_BR);
             if (dto.getDataUltimaRega() != null) {
@@ -181,6 +196,7 @@ public class PlantaService {
         } else {
             entity.setIntervaloRegaDias(null);
             entity.setDataProximaRega(null);
+            regaTexto = limparTextoOpcional(dto.getRega());
         }
 
         entity.setRega(regaTexto);
