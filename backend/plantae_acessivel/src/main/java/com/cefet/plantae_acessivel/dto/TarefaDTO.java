@@ -19,6 +19,8 @@ public class TarefaDTO {
 
     private boolean concluida;
 
+    private Integer intervaloRecorrenciaDias;
+
     public TarefaDTO() {
     }
 
@@ -28,9 +30,9 @@ public class TarefaDTO {
         this.descricao = entity.getDescricao();
         this.dataPrevista = entity.getDataPrevista();
         this.concluida = entity.isConcluida();
+        this.intervaloRecorrenciaDias = entity.getIntervaloRecorrenciaDias();
     }
 
-    // Mantenha os Getters e Setters como estão...
     public Long getId() {
         return id;
     }
@@ -69,5 +71,13 @@ public class TarefaDTO {
 
     public void setConcluida(boolean concluida) {
         this.concluida = concluida;
+    }
+
+    public Integer getIntervaloRecorrenciaDias() {
+        return intervaloRecorrenciaDias;
+    }
+
+    public void setIntervaloRecorrenciaDias(Integer intervaloRecorrenciaDias) {
+        this.intervaloRecorrenciaDias = intervaloRecorrenciaDias;
     }
 }

@@ -958,27 +958,8 @@ input[type="search"] {
     margin: 0;
 }
 
-.painel-clima-card {
-    background-color: #EEF6FB;
-    border: 1px solid #B6D4FE;
-    border-left: 6px solid #0D6EFD;
-    border-radius: 12px;
-    padding: 16px 18px;
-    margin-bottom: 24px;
-}
-
-.painel-clima-card h3 {
-    color: #084298;
-    font-size: 1.1rem;
-    margin-bottom: 6px;
-}
-
-.painel-clima-card p {
-    color: #121212;
-    margin-bottom: 12px;
-}
-
-.acoes-rapidas-rega {
+.acoes-rapidas-rega,
+.acoes-historico-topo {
     display: flex;
     gap: 10px;
     flex-wrap: wrap;
@@ -1010,7 +991,7 @@ input[type="search"] {
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 12px;
     margin-bottom: 14px;
 }
 
@@ -1040,10 +1021,110 @@ input[type="search"] {
     border: 1px solid #BADBCC;
 }
 
-.badge-chuva {
-    background-color: #CFE2FF;
-    color: #084298;
-    border: 1px solid #B6D4FE;
+.badge-chuva,
+.badge-recorrente {
+    background-color: #E9F5EE;
+    color: #1B4332;
+    border: 1px solid #B7DFC8;
+}
+
+.atalhos-tarefas {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 16px;
+}
+
+.atalhos-rotulo {
+    font-size: 0.9rem;
+    font-weight: bold;
+    color: #333333;
+    margin-right: 4px;
+}
+
+.btn-atalho-tarefa {
+    background-color: #F8F9FA;
+    color: #1B4332;
+    border: 1px solid #ADB5BD;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 0.9rem;
+    font-weight: bold;
+    cursor: pointer;
+    min-height: 44px;
+}
+
+.btn-atalho-tarefa:hover {
+    background-color: #E9F5EE;
+    border-color: #1B4332;
+}
+
+.linha-campos-dupla {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.campo-metade {
+    flex: 1 1 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.navegacao-mes {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background-color: #F8F9FA;
+    border: 1px solid #DEE2E6;
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 16px;
+}
+
+.mes-atual-centro {
+    text-align: center;
+    flex: 1;
+}
+
+.mes-atual-centro strong {
+    color: #1B4332;
+    font-size: 1.05rem;
+    display: block;
+}
+
+.btn-nav-mes {
+    background-color: #FFFFFF;
+    color: #1B4332;
+    border: 1px solid #ADB5BD;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-weight: bold;
+    font-size: 0.95rem;
+    cursor: pointer;
+    min-height: 48px;
+    white-space: nowrap;
+}
+
+.btn-nav-mes:hover {
+    background-color: #E9F5EE;
+    border-color: #1B4332;
+}
+
+.btn-link-mes-atual {
+    background: transparent;
+    border: none;
+    color: #1B4332;
+    text-decoration: underline;
+    font-weight: bold;
+    font-size: 0.85rem;
+    cursor: pointer;
+    min-height: 36px;
+    padding: 4px 8px;
+    margin-top: 4px;
 }
 
 .detalhes-agendadas {
@@ -1100,5 +1181,17 @@ input[type="search"] {
     }
     .campo-senha-wrapper {
         flex-direction: column;
+    }
+    .navegacao-mes {
+        flex-wrap: wrap;
+    }
+    .mes-atual-centro {
+        order: -1;
+        flex: 1 1 100%;
+        margin-bottom: 6px;
+    }
+    .btn-nav-mes {
+        flex: 1;
+        text-align: center;
     }
 }

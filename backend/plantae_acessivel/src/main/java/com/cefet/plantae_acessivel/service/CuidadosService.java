@@ -87,7 +87,6 @@ public class CuidadosService {
 
         List<ManutencaoDTO> historico = manutencaoRepository.findAllByOrderByDataRegistroDescIdDesc()
                 .stream()
-                .limit(40)
                 .map(ManutencaoDTO::new)
                 .collect(Collectors.toList());
 

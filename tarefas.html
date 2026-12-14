@@ -29,23 +29,19 @@
 
             <div id="feedbackCuidados" class="alerta-sucesso" role="status" aria-live="polite" hidden></div>
 
-            <section class="painel-clima-card" aria-labelledby="tituloClima">
-                <h3 id="tituloClima">Clima em Timóteo-MG e Ações Rápidas</h3>
-                <p id="textoResumoClima">Sincronizando dados de precipitação de Timóteo-MG...</p>
-                <div class="acoes-rapidas-rega">
-                    <button type="button" id="btnRegarTodas" class="btn-ver">
-                        Confirmar todas as regas de hoje
-                    </button>
-                    <button type="button" id="btnRegistrarChuva" class="btn-secundario">
-                        Choveu hoje (recalcular canteiro aberto)
-                    </button>
-                </div>
-            </section>
-
             <section aria-labelledby="tituloRegasPendentes">
                 <div class="cabecalho-secao">
-                    <h3 id="tituloRegasPendentes">Cards de Rega para Hoje</h3>
+                    <h3 id="tituloRegasPendentes">Regas para Hoje</h3>
+                    <div class="acoes-rapidas-rega">
+                        <button type="button" id="btnRegarTodas" class="btn-ver">
+                            Confirmar todas as regas
+                        </button>
+                        <button type="button" id="btnRegistrarChuva" class="btn-secundario">
+                            Choveu hoje
+                        </button>
+                    </div>
                 </div>
+
                 <div id="listaRegasPendentes" aria-live="polite">
                 </div>
 
@@ -57,26 +53,53 @@
 
             <section class="secao-cuidados" aria-labelledby="tituloTarefasAvulsas">
                 <div class="cabecalho-secao">
-                    <h3 id="tituloTarefasAvulsas">Outras Tarefas do Jardim</h3>
+                    <h3 id="tituloTarefasAvulsas">Tarefas do Jardim</h3>
                     <button type="button" id="btnNovaTarefa" class="btn-secundario">
-                        Nova Tarefa Avulsa
+                        Nova Tarefa
                     </button>
                 </div>
 
                 <div class="cadastro" id="secaoFormTarefa" hidden>
                     <h4 id="tituloFormularioTarefa">Cadastrar Nova Tarefa</h4>
+
+                    <div class="atalhos-tarefas" aria-label="Sugestões rápidas de tarefas periódicas">
+                        <span class="atalhos-rotulo">Sugestões rápidas:</span>
+                        <button type="button" class="btn-atalho-tarefa" data-titulo="Verificar plantas que precisam de poda" data-descricao="Inspecionar galhos secos ou excesso de folhagem nos canteiros." data-dias="7">
+                            Verificar podas (7 dias)
+                        </button>
+                        <button type="button" class="btn-atalho-tarefa" data-titulo="Adubar plantas do jardim" data-descricao="Aplicar adubação orgânica ou composto nos canteiros." data-dias="15">
+                            Adubar plantas (15 dias)
+                        </button>
+                        <button type="button" class="btn-atalho-tarefa" data-titulo="Revisar limpeza das placas e canteiros" data-descricao="Conferir legibilidade das placas sensoriais e retirar folhas secas." data-dias="7">
+                            Revisar canteiros (7 dias)
+                        </button>
+                    </div>
+
                     <form id="formCadastroTarefa" aria-labelledby="tituloFormularioTarefa">
                         <label for="titulo">Título da tarefa *</label>
-                        <input type="text" id="titulo" name="titulo" placeholder="Ex.: Podar galhos secos da lavanda" required>
+                        <input type="text" id="titulo" name="titulo" placeholder="Ex.: Verificar plantas que precisam de poda" required>
 
                         <label for="descricao">Descrição</label>
                         <textarea id="descricao" name="descricao" rows="3" placeholder="Detalhes opcionais do cuidado"></textarea>
 
-                        <label for="prazo">Prazo previsto *</label>
-                        <input type="date" id="prazo" name="prazo" required>
+                        <div class="linha-campos-dupla">
+                            <div class="campo-metade">
+                                <label for="prazo">Data prevista *</label>
+                                <input type="date" id="prazo" name="prazo" required>
+                            </div>
+                            <div class="campo-metade">
+                                <label for="recorrenciaTarefa">Repetição</label>
+                                <select id="recorrenciaTarefa" name="recorrenciaTarefa">
+                                    <option value="">Não repetir (tarefa única)</option>
+                                    <option value="7">A cada 7 dias (Semanal)</option>
+                                    <option value="15">A cada 15 dias (Quinzenal)</option>
+                                    <option value="30">A cada 30 dias (Mensal)</option>
+                                </select>
+                            </div>
+                        </div>
 
                         <div class="acoes">
-                            <button type="submit" id="btnSalvarTarefa" class="btn-principal">Confirmar Tarefa</button>
+                            <button type="submit" id="btnSalvarTarefa" class="btn-principal">Salvar Tarefa</button>
                             <button type="button" id="btnCancelarTarefa" class="btn-secundario">Cancelar</button>
                         </div>
                     </form>
@@ -84,13 +107,39 @@
 
                 <div id="listaTarefas" aria-live="polite">
                 </div>
+
+                <details class="detalhes-agendadas" id="blocoProximasTarefas" hidden>
+                    <summary id="resumoProximasTarefas">Ver próximas tarefas agendadas (0)</summary>
+                    <div id="listaProximasTarefas"></div>
+                </details>
             </section>
 
             <section class="secao-cuidados" aria-labelledby="tituloHistorico">
                 <div class="cabecalho-secao">
-                    <h3 id="tituloHistorico">Histórico de Cuidados e Manutenções</h3>
-                    <button type="button" id="btnNovoHistorico" class="btn-secundario">
-                        Registrar Cuidado no Histórico
+                    <h3 id="tituloHistorico">Histórico Mensal de Cuidados</h3>
+                    <div class="acoes-historico-topo">
+                        <button type="button" id="btnExportarCsv" class="btn-secundario">
+                            Exportar CSV
+                        </button>
+                        <button type="button" id="btnNovoHistorico" class="btn-secundario">
+                            Registrar Cuidado
+                        </button>
+                    </div>
+                </div>
+
+                <div class="navegacao-mes" role="group" aria-label="Navegação por mês do histórico">
+                    <button type="button" id="btnMesAnterior" class="btn-nav-mes" aria-label="Ver histórico do mês anterior">
+                        &lsaquo; Mês anterior
+                    </button>
+                    <div class="mes-atual-centro">
+                        <strong id="rotuloMesSelecionado" aria-live="polite">Carregando mês...</strong>
+                        <small id="resumoQuantidadeMes" class="item-subtexto"></small>
+                        <button type="button" id="btnVoltarMesAtual" class="btn-link-mes-atual" hidden>
+                            Voltar para o mês atual
+                        </button>
+                    </div>
+                    <button type="button" id="btnMesProximo" class="btn-nav-mes" aria-label="Ver histórico do próximo mês">
+                        Próximo mês &rsaquo;
                     </button>
                 </div>
 

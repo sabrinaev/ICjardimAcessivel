@@ -12,16 +12,19 @@ public class Tarefa {
     private Long id;
 
     @Column(nullable = false)
-    private String titulo; // regar as hortelans
+    private String titulo;
 
-    @Column(columnDefinition = "TEXT") //pegue o regador e regue
+    @Column(columnDefinition = "TEXT")
     private String descricao;
 
     @Column(nullable = false)
-    private LocalDate dataPrevista; //quando q vou fazer
+    private LocalDate dataPrevista;
 
     @Column(nullable = false)
-    private boolean concluida; //tsi tsi concluida ou nao
+    private boolean concluida;
+
+    @Column(name = "intervalo_recorrencia_dias")
+    private Integer intervaloRecorrenciaDias;
 
     public Tarefa() {
     }
@@ -64,5 +67,13 @@ public class Tarefa {
 
     public void setConcluida(boolean concluida) {
         this.concluida = concluida;
+    }
+
+    public Integer getIntervaloRecorrenciaDias() {
+        return intervaloRecorrenciaDias;
+    }
+
+    public void setIntervaloRecorrenciaDias(Integer intervaloRecorrenciaDias) {
+        this.intervaloRecorrenciaDias = intervaloRecorrenciaDias;
     }
 }

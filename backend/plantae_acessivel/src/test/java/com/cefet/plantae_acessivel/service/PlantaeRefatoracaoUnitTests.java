@@ -4,11 +4,14 @@ import com.cefet.plantae_acessivel.dto.AuthResponseDTO;
 import com.cefet.plantae_acessivel.dto.LotePlantasResultadoDTO;
 import com.cefet.plantae_acessivel.dto.PainelCuidadosDTO;
 import com.cefet.plantae_acessivel.dto.PlantaDTO;
+import com.cefet.plantae_acessivel.dto.TarefaDTO;
 import com.cefet.plantae_acessivel.entity.Manutencao;
 import com.cefet.plantae_acessivel.entity.Planta;
+import com.cefet.plantae_acessivel.entity.Tarefa;
 import com.cefet.plantae_acessivel.repository.JardimRepository;
 import com.cefet.plantae_acessivel.repository.ManutencaoRepository;
 import com.cefet.plantae_acessivel.repository.PlantaRepository;
+import com.cefet.plantae_acessivel.repository.TarefaRepository;
 import com.cefet.plantae_acessivel.security.AuthTokenService;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
@@ -170,5 +173,39 @@ class PlantaeRefatoracaoUnitTests {
         assertEquals(0, r2.getCadastradas());
         assertEquals(1, r2.getAtualizadas());
         assertEquals("https://pet.timoteo/wp-content/uploads/2026/12/lavanda.jpg", bancoSimulado.get(0).getImagemUrl());
+    }
+
+    @Test
+    void deveReagendarTarefaRecorrenteDeSeteDiasAoConcluirERegistrarNoHistorico() {
+        TarefaRepository tarefaRepo = Mockito.mock(TarefaRepository.class);
+        ManutencaoRepository manutencaoRepo = Mockito.mock(ManutencaoRepository.class);
+
+        LocalDate hoje = LocalDate.now(ZONA_BR);
+        List<Manutencao> historicoSalvo = new ArrayList<>();
+
+        Tarefa tarefaSemanal = new Tarefa();
+        tarefaSemanal.setId(10L);
+        tarefaSemanal.setTitulo("Verificar plantas que precisam de poda");
+        tarefaSemanal.setDescricao("Inspecionar canteiros");
+        tarefaSemanal.setDataPrevista(hoje);
+        tarefaSemanal.setConcluida(false);
+        tarefaSemanal.setIntervaloRecorrenciaDias(7);
+
+        when(tarefaRepo.findById(10L)).thenReturn(Optional.of(tarefaSemanal));
+        when(tarefaRepo.save(any(Tarefa.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(manutencaoRepo.save(any(Manutencao.class))).thenAnswer(inv -> {
+            Manutencao m = inv.getArgument(0);
+            historicoSalvo.add(m);
+            return m;
+        });
+
+        TarefaService tarefaService = new TarefaService(tarefaRepo, manutencaoRepo);
+        TarefaDTO concluida = tarefaService.marcarComoConcluida(10L);
+
+        assertFalse(concluida.isConcluida(), "Tarefa recorrente deve permanecer ativa para o próximo ciclo");
+        assertEquals(hoje.plusDays(7), concluida.getDataPrevista());
+        assertEquals(7, concluida.getIntervaloRecorrenciaDias());
+        assertEquals(1, historicoSalvo.size());
+        assertTrue(historicoSalvo.get(0).getDescricao().contains("Verificar plantas que precisam de poda"));
     }
 }
