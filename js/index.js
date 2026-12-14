@@ -1,95 +1,138 @@
-document.addEventListener("DOMContentLoaded", async () => {
-    // --------------------------------------------------------
-    // 1. Lógica do Cabeçalho (Visitante vs Gestor)
-    // --------------------------------------------------------
-    const perfil = localStorage.getItem("perfil");
-    const menuNav = document.getElementById("menuNavegacaoSuperior");
+const divListaPlantas = document.getElementById("listaPlantas");
+const inputPesquisa = document.getElementById("pesquisa");
+const formPesquisa = document.getElementById("formPesquisa");
+const statusPesquisa = document.getElementById("statusPesquisa");
+const mainContainer = document.getElementById("conteudo-principal");
+const menuSuperior = document.getElementById("menuNavegacaoSuperior");
 
-    if (menuNav) {
-        if (perfil === "ADMIN" || perfil === "JARDINEIRO") {
-            menuNav.hidden = false;
-            menuNav.innerHTML = `<a href="menuUsuario.html">Painel de Gestão</a>`;
-        } else {
-            menuNav.hidden = true;
-            menuNav.innerHTML = "";
-        }
+const API_PLANTAS = `${PLANTAE_AUTH.API_BASE}/plantas`;
+
+function debounce(funcao, atrasoMs) {
+    let temporizador;
+    return function (...args) {
+        clearTimeout(temporizador);
+        temporizador = setTimeout(() => funcao.apply(this, args), atrasoMs);
+    };
+}
+
+function anunciarParaLeitorDeTela(mensagem) {
+    if (statusPesquisa) {
+        statusPesquisa.textContent = mensagem;
     }
+}
 
-    // --------------------------------------------------------
-    // 2. Preencher a Caixa de Seleção de Jardins
-    // --------------------------------------------------------
-    const selectJardim = document.getElementById("selectJardimPublico");
-    const mainContainer = document.getElementById("conteudo-principal");
-    const mensagemErro = document.getElementById("mensagemErroJardim");
-
-    function exibirErroAcessivel(texto) {
-        if (mensagemErro) {
-            mensagemErro.textContent = texto;
-            mensagemErro.hidden = false;
-        }
-    }
-
-    function limparErroAcessivel() {
-        if (mensagemErro) {
-            mensagemErro.textContent = "";
-            mensagemErro.hidden = true;
-        }
-    }
-
-    if (selectJardim) {
-        selectJardim.addEventListener("change", limparErroAcessivel);
-
-        try {
-            if (mainContainer) mainContainer.setAttribute("aria-busy", "true");
-            selectJardim.setAttribute("aria-busy", "true");
-
-            const resposta = await fetch("https://icjardimacessivel.onrender.com/api/jardins");
-            if (!resposta.ok) throw new Error("Erro ao buscar jardins");
-
-            const jardins = await resposta.json();
-
-            selectJardim.innerHTML = "<option value=''>Selecione um jardim...</option>";
-
-            jardins.forEach(jardim => {
-                const option = document.createElement("option");
-                option.value = jardim.id;
-                option.textContent = jardim.localizacao
-                    ? `${jardim.nome} - ${jardim.localizacao}`
-                    : jardim.nome;
-                selectJardim.appendChild(option);
-            });
-
-            // Pré-seleciona automaticamente se houver apenas 1 jardim cadastrado (Ronda 1)
-            if (jardins.length === 1) {
-                selectJardim.value = String(jardins[0].id);
-            }
-        } catch (erro) {
-            console.error("Erro:", erro);
-            selectJardim.innerHTML = "<option value=''>Erro ao conectar ao servidor</option>";
-            exibirErroAcessivel("Não foi possível carregar a lista de jardins. Verifique a conexão com a internet.");
-        } finally {
-            if (mainContainer) mainContainer.setAttribute("aria-busy", "false");
-            selectJardim.setAttribute("aria-busy", "false");
-        }
-    }
-
-    // --------------------------------------------------------
-    // 3. O Clique no Botão "Iniciar Experiência"
-    // --------------------------------------------------------
-    const btnIniciar = document.getElementById("btnIniciarExperiencia");
-
-    if (btnIniciar) {
-        btnIniciar.addEventListener("click", () => {
-            const idSelecionado = selectJardim ? selectJardim.value : "";
-
-            if (!idSelecionado) {
-                exibirErroAcessivel("Por favor, selecione um jardim na lista antes de iniciar a experiência.");
-                if (selectJardim) selectJardim.focus();
-                return;
-            }
-
-            limparErroAcessivel();
-            window.location.href = `catalogo.html?jardimId=${idSelecionado}`;
-        });
-    }
+document.addEventListener("DOMContentLoaded", () => {
+    PLANTAE_AUTH.renderizarMenuSuperior(menuSuperior, { pagina: "catalogo" });
+    buscarPlantasDoServidor();
 });
+
+async function buscarPlantasDoServidor(termoPesquisa = "") {
+    if (!divListaPlantas) return;
+
+    try {
+        if (mainContainer) mainContainer.setAttribute("aria-busy", "true");
+        divListaPlantas.setAttribute("aria-busy", "true");
+
+        let url = API_PLANTAS;
+        const termo = termoPesquisa.trim();
+        if (termo !== "") {
+            url += `?pesquisa=${encodeURIComponent(termo)}`;
+        }
+
+        const resposta = await fetch(url);
+        if (!resposta.ok) {
+            throw new Error("Erro ao buscar plantas.");
+        }
+
+        const plantas = await resposta.json();
+        renderizarCatalogo(Array.isArray(plantas) ? plantas : []);
+    } catch (erro) {
+        console.error("Erro ao carregar catálogo:", erro);
+        divListaPlantas.textContent = "";
+
+        const alerta = document.createElement("p");
+        alerta.className = "mensagem-erro";
+        alerta.setAttribute("role", "alert");
+        alerta.textContent = "Não foi possível carregar o catálogo no momento. Verifique sua conexão e tente novamente.";
+        divListaPlantas.appendChild(alerta);
+
+        anunciarParaLeitorDeTela("Erro ao carregar o catálogo de plantas.");
+    } finally {
+        if (mainContainer) mainContainer.setAttribute("aria-busy", "false");
+        divListaPlantas.setAttribute("aria-busy", "false");
+    }
+}
+
+function renderizarCatalogo(plantas) {
+    divListaPlantas.textContent = "";
+
+    if (plantas.length === 0) {
+        const vazio = document.createElement("p");
+        vazio.className = "mensagem-status";
+        vazio.textContent = "Nenhuma planta encontrada no Jardim Sensorial para esta busca.";
+        divListaPlantas.appendChild(vazio);
+        anunciarParaLeitorDeTela("Nenhuma planta encontrada.");
+        return;
+    }
+
+    const total = plantas.length;
+    anunciarParaLeitorDeTela(`${total} ${total === 1 ? "planta encontrada" : "plantas encontradas"}.`);
+
+    plantas.forEach(planta => {
+        const nomePlanta = planta.nome || "Planta sem identificação";
+        const nomeCientifico = planta.nomeCientifico || "Nome científico não registrado";
+        const possuiImagemReal = Boolean(planta.imagemUrl && planta.imagemUrl.trim() !== "");
+
+        const cardArticle = document.createElement("article");
+        cardArticle.className = "card-planta";
+
+        const img = document.createElement("img");
+        img.src = possuiImagemReal ? planta.imagemUrl.trim() : "imagens/logo.png";
+        img.alt = possuiImagemReal ? `${nomePlanta} no Jardim Sensorial da ADEVITA` : "";
+        img.loading = "lazy";
+        img.addEventListener("error", () => {
+            img.src = "imagens/logo.png";
+            img.alt = "";
+        });
+
+        const h3 = document.createElement("h3");
+        h3.textContent = nomePlanta;
+
+        const pCientifico = document.createElement("p");
+        const emCientifico = document.createElement("em");
+        emCientifico.setAttribute("lang", "la");
+        emCientifico.textContent = nomeCientifico;
+        pCientifico.appendChild(emCientifico);
+
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "btn-pesquisar saberMais";
+        botao.textContent = "Saber Mais";
+        botao.setAttribute("aria-label", `Saber mais sobre ${nomePlanta}`);
+        botao.addEventListener("click", () => {
+            window.location.href = `planta.html?id=${encodeURIComponent(planta.id)}`;
+        });
+
+        cardArticle.appendChild(img);
+        cardArticle.appendChild(h3);
+        cardArticle.appendChild(pCientifico);
+        cardArticle.appendChild(botao);
+
+        divListaPlantas.appendChild(cardArticle);
+    });
+}
+
+if (formPesquisa) {
+    formPesquisa.addEventListener("submit", (event) => {
+        event.preventDefault();
+        buscarPlantasDoServidor(inputPesquisa ? inputPesquisa.value : "");
+    });
+}
+
+if (inputPesquisa) {
+    const pesquisarComDebounce = debounce(() => {
+        buscarPlantasDoServidor(inputPesquisa.value);
+    }, 450);
+
+    inputPesquisa.addEventListener("input", pesquisarComDebounce);
+}

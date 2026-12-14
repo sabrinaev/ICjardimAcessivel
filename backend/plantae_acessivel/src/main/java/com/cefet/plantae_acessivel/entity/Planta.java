@@ -1,6 +1,7 @@
 package com.cefet.plantae_acessivel.entity;
 
 import jakarta.persistence.*;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "tb_planta")
@@ -23,18 +24,33 @@ public class Planta {
     private String poda;
     private String luminosidade;
     private String familia;
-    @Column(length = 1000) // URL pode ser grande
+
+    @Column(length = 1000)
     private String imagemUrl;
 
-    // a planta obrigatoriamente pertence a um Jardim
+    @Column(length = 1000)
+    private String videoLibrasUrl;
+
+    // Campos de automação do ciclo de rega no Jardim Sensorial da ADEVITA
+    private Integer intervaloRegaDias;
+
+    private Boolean recebeChuva = Boolean.TRUE;
+
+    private LocalDate dataUltimaRega;
+
+    private LocalDate dataProximaRega;
+
+    @Column(length = 30)
+    private String origemUltimaRega;
+
+    // Opcional: mantido nullable apenas para compatibilidade legada no banco
     @ManyToOne
-    @JoinColumn(name = "jardim_id", nullable = false)
+    @JoinColumn(name = "jardim_id", nullable = true)
     private Jardim jardim;
 
     public Planta() {
     }
 
-    // Getters e Setters
     public Long getId() {
         return id;
     }
@@ -105,6 +121,54 @@ public class Planta {
 
     public void setImagemUrl(String imagemUrl) {
         this.imagemUrl = imagemUrl;
+    }
+
+    public String getVideoLibrasUrl() {
+        return videoLibrasUrl;
+    }
+
+    public void setVideoLibrasUrl(String videoLibrasUrl) {
+        this.videoLibrasUrl = videoLibrasUrl;
+    }
+
+    public Integer getIntervaloRegaDias() {
+        return intervaloRegaDias;
+    }
+
+    public void setIntervaloRegaDias(Integer intervaloRegaDias) {
+        this.intervaloRegaDias = intervaloRegaDias;
+    }
+
+    public Boolean getRecebeChuva() {
+        return recebeChuva;
+    }
+
+    public void setRecebeChuva(Boolean recebeChuva) {
+        this.recebeChuva = recebeChuva;
+    }
+
+    public LocalDate getDataUltimaRega() {
+        return dataUltimaRega;
+    }
+
+    public void setDataUltimaRega(LocalDate dataUltimaRega) {
+        this.dataUltimaRega = dataUltimaRega;
+    }
+
+    public LocalDate getDataProximaRega() {
+        return dataProximaRega;
+    }
+
+    public void setDataProximaRega(LocalDate dataProximaRega) {
+        this.dataProximaRega = dataProximaRega;
+    }
+
+    public String getOrigemUltimaRega() {
+        return origemUltimaRega;
+    }
+
+    public void setOrigemUltimaRega(String origemUltimaRega) {
+        this.origemUltimaRega = origemUltimaRega;
     }
 
     public Jardim getJardim() {

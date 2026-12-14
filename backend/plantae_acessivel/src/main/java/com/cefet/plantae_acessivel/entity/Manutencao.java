@@ -17,15 +17,14 @@ public class Manutencao {
     @Column(nullable = false)
     private LocalDate dataRegistro;
 
-    // CHAVE ESTRANGEIRA: Vincula a Manutenção ao Jardim
+    // Mantido opcional (nullable) apenas para compatibilidade com registros antigos
     @ManyToOne
-    @JoinColumn(name = "jardim_id", nullable = false)
+    @JoinColumn(name = "jardim_id", nullable = true)
     private Jardim jardim;
 
     public Manutencao() {
     }
 
-    // Getters e Setters
     public Long getId() {
         return id;
     }

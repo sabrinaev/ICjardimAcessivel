@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Painel de Gestão - Plantas</title>
+    <title>Gestão de Plantas | Plantae Acessível — Jardim Sensorial ADEVITA</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -11,88 +11,152 @@
 
     <header id="cabecalhoNav">
         <div class="header-container">
-            <div class="logo-area">
+            <a href="index.html" class="logo-area">
                 <img src="imagens/logo.png" alt="Logotipo do Plantae Acessível" class="logo-img">
                 <h1>Plantae Acessível</h1>
-            </div>
-            <nav class="menu-nav" aria-label="Navegação de retorno">
-                <a href="menuUsuario.html" aria-label="Voltar ao Painel de Gestão">Voltar ao Menu Inicial</a>
+            </a>
+            <nav class="menu-nav" id="menuNavegacaoSuperior" aria-label="Menu principal">
             </nav>
         </div>
     </header>
 
     <main id="conteudo-principal" class="container" tabindex="-1">
-        <div class="card">
+        <div class="card card-largo">
             <div class="nomes">
-                <h2>Plantas</h2>
-                <p>Pesquise uma planta cadastrada ou registre uma nova.</p>
-                <button type="button" id="btnAbrirCadastro" class="btn-principal btn-acao-topo" aria-label="Abrir formulário para cadastrar nova planta">
+                <h2>Plantas do Jardim Sensorial</h2>
+                <p>Gerencie as espécies, fotos, ciclo automático de rega e links para Tags NFC.</p>
+                <button
+                    type="button"
+                    id="btnAbrirCadastro"
+                    class="btn-principal btn-acao-topo"
+                >
                     Cadastrar Nova Planta
                 </button>
             </div>
 
-            <section class="pesquisa" aria-labelledby="tituloPesquisa">
-                <h3 id="tituloPesquisa">Pesquisar Planta</h3>
-                <form id="formPesquisa" role="search" aria-label="Formulário de pesquisa de plantas do catálogo">
-                    <label for="pesquisa" class="sr-only">Digite o nome da planta</label>
-                    <input type="search" id="pesquisa" placeholder="Digite o nome da planta">
-                    <button type="submit" class="btn-pesquisar">Pesquisar</button>
-                </form>
-            </section>
+            <div id="feedbackAdminPlanta" class="alerta-sucesso" role="status" aria-live="polite" hidden></div>
 
-            <section class="lista-plantas" aria-labelledby="tituloLista">
-                <h3 id="tituloLista">Plantas cadastradas</h3>
-                <div id="listaPlantas" aria-live="polite" aria-label="Lista de resultados de plantas">
+            <section class="cadastro" id="secaoCadastroPlanta" aria-labelledby="tituloCadastro" hidden>
+                <div class="cabecalho-secao">
+                    <h3 id="tituloCadastro">Cadastrar Nova Planta</h3>
+                    <button type="button" id="btnCancelarCadastro" class="btn-secundario">Fechar Formulário</button>
                 </div>
-            </section>
 
-            <section class="cadastro" aria-labelledby="tituloCadastro" hidden>
-                <h3 id="tituloCadastro">Cadastrar Nova Planta</h3>
-                <form id="formCadastro" aria-label="Formulário de cadastro e edição de planta">
-                    <label for="nome">Nome da planta</label>
-                    <input type="text" id="nome" required>
+                <form id="formCadastro" aria-labelledby="tituloCadastro">
+                    <label for="nome">Nome popular da planta *</label>
+                    <input type="text" id="nome" name="nome" required placeholder="Ex.: Hortelã">
 
-                    <label for="cientifico">Nome científico</label>
-                    <input type="text" id="cientifico" required>
+                    <label for="cientifico">Nome científico *</label>
+                    <input type="text" id="cientifico" name="cientifico" required placeholder="Ex.: Mentha spicata">
 
                     <label for="familia">Família botânica</label>
-                    <input type="text" id="familia">
+                    <input type="text" id="familia" name="familia" placeholder="Ex.: Lamiaceae">
 
-                    <label for="descricao">Descrição</label>
-                    <textarea id="descricao" rows="4" required></textarea>
+                    <label for="descricao">Descrição sensorial e botânica *</label>
+                    <textarea
+                        id="descricao"
+                        name="descricao"
+                        rows="4"
+                        required
+                        placeholder="Descreva aroma, textura das folhas, formato, cores e curiosidades acessíveis."
+                    ></textarea>
 
                     <label for="luminosidade">Luminosidade</label>
-                    <select id="luminosidade">
-                        <option>Sol pleno</option>
-                        <option>Meia sombra</option>
-                        <option>Sombra</option>
+                    <select id="luminosidade" name="luminosidade">
+                        <option value="Sol pleno">Sol pleno</option>
+                        <option value="Meia sombra">Meia sombra</option>
+                        <option value="Sombra">Sombra</option>
                     </select>
 
-                    <label for="rega">Frequência de rega</label>
-                    <input type="text" id="rega" placeholder="Ex.: 2 vezes por semana">
+                    <label for="intervaloRegaDias">Intervalo automático de rega (em dias)</label>
+                    <span id="ajudaIntervaloRega" class="texto-ajuda">
+                        Ex.: digite 3 para gerar o card de regar a cada 3 dias. Deixe em branco se não precisar de lembrete de rega.
+                    </span>
+                    <input
+                        type="number"
+                        id="intervaloRegaDias"
+                        name="intervaloRegaDias"
+                        min="0"
+                        max="90"
+                        aria-describedby="ajudaIntervaloRega"
+                        placeholder="Ex.: 3"
+                    >
+
+                    <div class="checkbox-linha">
+                        <input type="checkbox" id="recebeChuva" name="recebeChuva" checked>
+                        <label for="recebeChuva">Canteiro aberto (recebe chuva natural — recalcula rega quando chover em Timóteo-MG)</label>
+                    </div>
+
+                    <label for="rega">Texto de rega exibido ao visitante (opcional)</label>
+                    <input
+                        type="text"
+                        id="rega"
+                        name="rega"
+                        placeholder="Se deixar vazio, será gerado pelo intervalo (ex.: A cada 3 dias)"
+                    >
 
                     <label for="poda">Frequência de poda</label>
-                    <input type="text" id="poda" placeholder="Ex.: A cada 3 meses">
+                    <input type="text" id="poda" name="poda" placeholder="Ex.: Poda leve mensal">
 
-                    <label for="imagemUrl">Link da Imagem da Planta</label>
-                    <input type="url" id="imagemUrl" placeholder="Cole aqui o link (URL) da foto">
+                    <label for="imagemUrl">Link da foto da planta (URL)</label>
+                    <input
+                        type="url"
+                        id="imagemUrl"
+                        name="imagemUrl"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        placeholder="Ex.: https://site-do-pet.../wp-content/uploads/.../hortela.jpg"
+                    >
 
-                    <label for="jardimSelect">Jardim de Origem</label>
-                    <select id="jardimSelect" required>
-                    </select>
+                    <label for="videoLibrasUrl">Link do vídeo em Libras no YouTube (opcional)</label>
+                    <input
+                        type="url"
+                        id="videoLibrasUrl"
+                        name="videoLibrasUrl"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        placeholder="Ex.: https://www.youtube.com/watch?v=..."
+                    >
 
-                    <button type="submit" class="btn-principal">Confirmar Cadastro</button>
+                    <button type="submit" id="btnConfirmarPlanta" class="btn-principal">Confirmar Cadastro</button>
                 </form>
+            </section>
+
+            <search class="pesquisa secao-cuidados">
+                <form id="formPesquisa" action="plantas-admin.html" method="GET" aria-labelledby="tituloPesquisa">
+                    <h3 id="tituloPesquisa">Pesquisar Planta Cadastrada</h3>
+                    <label for="pesquisa">Filtrar por nome popular ou científico</label>
+                    <input
+                        type="search"
+                        id="pesquisa"
+                        name="pesquisa"
+                        enterkeyhint="search"
+                        autocomplete="off"
+                        spellcheck="false"
+                        placeholder="Digite o nome da planta..."
+                    >
+                    <button type="submit" class="btn-pesquisar">Pesquisar</button>
+                </form>
+            </search>
+
+            <section class="lista-plantas" aria-labelledby="tituloLista">
+                <h3 id="tituloLista">Espécies Cadastradas</h3>
+                <div id="listaPlantas" aria-live="polite">
+                </div>
             </section>
         </div>
     </main>
 
     <footer id="rodapeGlobal">
         <div class="footer-container">
-            <p>&copy; 2026 Plantae Acessível - Desenvolvido com foco em acessibilidade botânica.</p>
-            <p>CEFET-MG - Campus VII Timóteo</p>
+            <p>&copy; 2026 Plantae Acessível — Jardim Sensorial — CREIA / ADEVITA (Parceria UFCIMG Timóteo)</p>
+            <p>Desenvolvido com foco em acessibilidade botânica e inclusão sensorial.</p>
         </div>
     </footer>
+
+    <script src="js/auth.js"></script>
     <script src="js/plantas-admin.js"></script>
 </body>
 </html>

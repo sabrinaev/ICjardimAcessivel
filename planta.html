@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plantae Acessível - Detalhes da Planta</title>
+    <title>Detalhes da Planta | Plantae Acessível — Jardim Sensorial ADEVITA</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -11,13 +11,12 @@
 
     <header id="cabecalhoNav">
         <div class="header-container">
-            <div class="logo-area">
+            <a href="index.html" class="logo-area">
                 <img src="imagens/logo.png" alt="Logotipo do Plantae Acessível" class="logo-img">
                 <h1>Plantae Acessível</h1>
-            </div>
+            </a>
 
-            <nav class="menu-nav" aria-label="Navegação de retorno">
-                <a href="catalogo.html" id="linkVoltarCatalogo" aria-label="Voltar para o catálogo de plantas do jardim">Voltar ao Catálogo</a>
+            <nav class="menu-nav" id="menuNavegacaoSuperior" aria-label="Menu principal">
             </nav>
         </div>
     </header>
@@ -26,7 +25,7 @@
         <div class="card">
             <div class="nomes">
                 <h2 id="nomePlanta"></h2>
-                <p id="nomeCientifico" aria-label="Nome Científico"></p>
+                <p id="nomeCientifico" lang="la"></p>
             </div>
 
             <img id="imagemPlanta" class="imagem-planta-detalhe" src="imagens/logo.png" alt="">
@@ -50,13 +49,13 @@
                 </div>
             </section>
 
-            <section class="informcoes" aria-labelledby="tituloDescricao">
-                <h3 id="tituloDescricao">Descrição</h3>
+            <section class="informacoes" aria-labelledby="tituloDescricao">
+                <h3 id="tituloDescricao">Descrição Sensorial e Botânica</h3>
                 <p id="descricaoPlanta"></p>
             </section>
 
-            <section class="informcoes" aria-labelledby="tituloCuidados">
-                <h3 id="tituloCuidados">Cuidados</h3>
+            <section class="informacoes" aria-labelledby="tituloCuidados">
+                <h3 id="tituloCuidados">Características e Cuidados</h3>
                 <p id="linhaRega">
                     <strong>Frequência de rega:</strong>
                     <span id="rega"></span>
@@ -79,11 +78,8 @@
 
     <footer id="rodapeGlobal">
         <div class="footer-container">
-            <p>&copy; 2026 Plantae Acessível - Desenvolvido com foco em acessibilidade botânica.</p>
-            <p>CEFET-MG - Campus VII Timóteo</p>
-            <p class="footer-admin-link">
-                <a href="login.html">Acesso Restrito (Gestão)</a>
-            </p>
+            <p>&copy; 2026 Plantae Acessível — Jardim Sensorial — CREIA / ADEVITA (Parceria UFCIMG Timóteo)</p>
+            <p>Desenvolvido com foco em acessibilidade botânica e inclusão sensorial.</p>
         </div>
     </footer>
 
@@ -99,6 +95,7 @@
             new window.VLibras.Widget('https://vlibras.gov.br/app');
         }
     </script>
+    <script src="js/auth.js"></script>
     <script src="js/planta.js"></script>
 </body>
 </html>

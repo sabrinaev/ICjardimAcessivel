@@ -2,7 +2,6 @@ package com.cefet.plantae_acessivel.dto;
 
 import com.cefet.plantae_acessivel.entity.Manutencao;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 
 public class ManutencaoDTO {
@@ -14,7 +13,6 @@ public class ManutencaoDTO {
 
     private LocalDate dataRegistro;
 
-    @NotNull(message = "A manutenção precisa ser associada a um Jardim.")
     private Long jardimId;
 
     public ManutencaoDTO() {
@@ -24,8 +22,9 @@ public class ManutencaoDTO {
         this.id = entity.getId();
         this.descricao = entity.getDescricao();
         this.dataRegistro = entity.getDataRegistro();
-        if (entity.getJardim() != null)
+        if (entity.getJardim() != null) {
             this.jardimId = entity.getJardim().getId();
+        }
     }
 
     public Long getId() {

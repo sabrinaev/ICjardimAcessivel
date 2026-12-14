@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plantae Acessível - Painel de Gestão</title>
+    <title>Painel de Gestão | Plantae Acessível — Jardim Sensorial ADEVITA</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -11,14 +11,11 @@
 
     <header id="cabecalhoNav">
         <div class="header-container">
-            <div class="logo-area">
+            <a href="index.html" class="logo-area">
                 <img src="imagens/logo.png" alt="Logotipo do Plantae Acessível" class="logo-img">
                 <h1>Plantae Acessível</h1>
-            </div>
-            <nav class="menu-nav" aria-label="Navegação principal">
-                <a href="index.html">Início</a>
-                <a href="catalogo.html">Catálogo</a>
-                <a href="login.html" id="btnSairSistema" class="btn-login-header" onclick="localStorage.clear()" aria-label="Sair do sistema">Sair</a>
+            </a>
+            <nav class="menu-nav" id="menuNavegacaoSuperior" aria-label="Menu principal">
             </nav>
         </div>
     </header>
@@ -27,35 +24,53 @@
         <div class="card">
             <div class="nomes">
                 <h2>Painel de Gestão</h2>
-                <p>Selecione o módulo que deseja gerenciar.</p>
+                <p>Jardim Sensorial — CREIA / ADEVITA (Parceria UFCIMG Timóteo)</p>
             </div>
-            <nav class="menu" aria-label="Menu de gestão do sistema">
-                <button type="button" class="btn-menu" onclick="window.location.href='plantas-admin.html'" aria-label="Gerenciar Plantas">
-                    Plantas
+
+            <nav class="menu" aria-label="Módulos de gestão do Jardim Sensorial">
+                <button
+                    type="button"
+                    class="btn-menu"
+                    id="btnIrCuidados"
+                >
+                    Cuidados e Regas
                 </button>
-                <button type="button" class="btn-menu" onclick="window.location.href='jardim.html'" aria-label="Gerenciar Jardins">
-                    Jardins
+                <button
+                    type="button"
+                    class="btn-menu"
+                    id="btnIrPlantas"
+                >
+                    Plantas do Catálogo
                 </button>
-                <button type="button" class="btn-menu" onclick="window.location.href='manutencao.html'" aria-label="Gerenciar Manutenções">
-                    Manutenções
-                </button>
-                <button type="button" class="btn-menu" onclick="window.location.href='tarefas.html'" aria-label="Gerenciar Tarefas">
-                    Tarefas
-                </button>
-                <!-- Oculto na Ronda 1 (as tags físicas terão a URL direta da planta gravada):
-                <button type="button" class="btn-menu" onclick="window.location.href='tag.html'" aria-label="Gerenciar Tags NFC">
-                    Tag NFC
-                </button>
-                -->
             </nav>
         </div>
     </main>
 
     <footer id="rodapeGlobal">
         <div class="footer-container">
-            <p>&copy; 2026 Plantae Acessível - Desenvolvido com foco em acessibilidade botânica.</p>
-            <p>CEFET-MG - Campus VII Timóteo</p>
+            <p>&copy; 2026 Plantae Acessível — Jardim Sensorial — CREIA / ADEVITA (Parceria UFCIMG Timóteo)</p>
+            <p>Desenvolvido com foco em acessibilidade botânica e inclusão sensorial.</p>
         </div>
     </footer>
+
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", async () => {
+            const autorizado = await PLANTAE_AUTH.exigirAutenticacao();
+            if (!autorizado) return;
+
+            PLANTAE_AUTH.renderizarMenuSuperior(
+                document.getElementById("menuNavegacaoSuperior"),
+                { pagina: "painel" }
+            );
+
+            document.getElementById("btnIrCuidados").addEventListener("click", () => {
+                window.location.href = "tarefas.html";
+            });
+            document.getElementById("btnIrPlantas").addEventListener("click", () => {
+                window.location.href = "plantas-admin.html";
+            });
+        });
+    </script>
 </body>
 </html>

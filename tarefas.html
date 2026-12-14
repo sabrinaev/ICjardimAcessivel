@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plantae Acessível - Tarefas</title>
+    <title>Cuidados e Regas | Plantae Acessível — Jardim Sensorial ADEVITA</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -11,71 +11,125 @@
 
     <header id="cabecalhoNav">
         <div class="header-container">
-            <div class="logo-area">
+            <a href="index.html" class="logo-area">
                 <img src="imagens/logo.png" alt="Logotipo do Plantae Acessível" class="logo-img">
                 <h1>Plantae Acessível</h1>
-            </div>
-            <nav class="menu-nav" aria-label="Navegação de retorno">
-                <a href="menuUsuario.html" aria-label="Voltar ao Painel de Gestão">Voltar ao Menu Inicial</a>
+            </a>
+            <nav class="menu-nav" id="menuNavegacaoSuperior" aria-label="Menu principal">
             </nav>
         </div>
     </header>
 
     <main id="conteudo-principal" class="container" tabindex="-1">
-        <div class="card">
+        <div class="card card-largo">
             <div class="nomes">
-                <h2>Tarefas</h2>
-                <p>Gerencie as tarefas do jardim.</p>
-                <button type="button" id="btnNovaTarefa" class="btn-principal btn-acao-topo" aria-label="Abrir formulário para criar nova tarefa">
-                    Criar Nova Tarefa
-                </button>
+                <h2>Cuidados e Regas do Jardim Sensorial</h2>
+                <p>Jardim Sensorial — CREIA / ADEVITA (Parceria UFCIMG Timóteo)</p>
             </div>
 
-            <section class="pesquisa" aria-labelledby="tituloPesquisa">
-                <h3 id="tituloPesquisa">Pesquisar Tarefa</h3>
-                <form id="formPesquisa" role="search" aria-label="Formulário de pesquisa de tarefas">
-                    <label for="pesquisa" class="sr-only">Digite o termo de busca para filtrar</label>
-                    <input type="search" id="pesquisa" placeholder="Digite o termo de busca para filtrar">
-                    <button type="submit" class="btn-pesquisar">Pesquisar</button>
-                </form>
-            </section>
+            <div id="feedbackCuidados" class="alerta-sucesso" role="status" aria-live="polite" hidden></div>
 
-            <section class="lista-plantas" aria-labelledby="tituloLista">
-                <h3 id="tituloLista">Tarefas cadastradas</h3>
-                <div id="listaTarefas" aria-live="polite" aria-label="Lista de resultados de tarefas">
+            <section class="painel-clima-card" aria-labelledby="tituloClima">
+                <h3 id="tituloClima">Clima em Timóteo-MG e Ações Rápidas</h3>
+                <p id="textoResumoClima">Sincronizando dados de precipitação de Timóteo-MG...</p>
+                <div class="acoes-rapidas-rega">
+                    <button type="button" id="btnRegarTodas" class="btn-ver">
+                        Confirmar todas as regas de hoje
+                    </button>
+                    <button type="button" id="btnRegistrarChuva" class="btn-secundario">
+                        Choveu hoje (recalcular canteiro aberto)
+                    </button>
                 </div>
             </section>
 
-            <section class="cadastro" aria-labelledby="tituloFormulario" hidden>
-                <h3 id="tituloFormulario">Cadastrar Nova Tarefa</h3>
-                <form id="formCadastro" aria-label="Formulário de criação e edição de tarefa">
-                    <label for="titulo">Título da Tarefa</label>
-                    <input type="text" id="titulo" placeholder="Ex: Regar as Samambaias" required>
+            <section aria-labelledby="tituloRegasPendentes">
+                <div class="cabecalho-secao">
+                    <h3 id="tituloRegasPendentes">Cards de Rega para Hoje</h3>
+                </div>
+                <div id="listaRegasPendentes" aria-live="polite">
+                </div>
 
-                    <label for="descricao">Descrição</label>
-                    <textarea id="descricao" rows="4" placeholder="Descreva os detalhes da tarefa" required></textarea>
+                <details class="detalhes-agendadas" id="blocoProximasRegas">
+                    <summary id="resumoProximasRegas">Ver próximas regas agendadas (0)</summary>
+                    <div id="listaProximasRegas"></div>
+                </details>
+            </section>
 
-                    <label for="prazo">Prazo (Data Prevista)</label>
-                    <input type="date" id="prazo" required>
+            <section class="secao-cuidados" aria-labelledby="tituloTarefasAvulsas">
+                <div class="cabecalho-secao">
+                    <h3 id="tituloTarefasAvulsas">Outras Tarefas do Jardim</h3>
+                    <button type="button" id="btnNovaTarefa" class="btn-secundario">
+                        Nova Tarefa Avulsa
+                    </button>
+                </div>
 
-                    <label for="status">Status</label>
-                    <select id="status">
-                        <option value="Pendente">Pendente</option>
-                        <option value="Concluída">Concluída</option>
-                    </select>
+                <div class="cadastro" id="secaoFormTarefa" hidden>
+                    <h4 id="tituloFormularioTarefa">Cadastrar Nova Tarefa</h4>
+                    <form id="formCadastroTarefa" aria-labelledby="tituloFormularioTarefa">
+                        <label for="titulo">Título da tarefa *</label>
+                        <input type="text" id="titulo" name="titulo" placeholder="Ex.: Podar galhos secos da lavanda" required>
 
-                    <button type="submit" class="btn-principal">Confirmar Cadastro</button>
-                </form>
+                        <label for="descricao">Descrição</label>
+                        <textarea id="descricao" name="descricao" rows="3" placeholder="Detalhes opcionais do cuidado"></textarea>
+
+                        <label for="prazo">Prazo previsto *</label>
+                        <input type="date" id="prazo" name="prazo" required>
+
+                        <div class="acoes">
+                            <button type="submit" id="btnSalvarTarefa" class="btn-principal">Confirmar Tarefa</button>
+                            <button type="button" id="btnCancelarTarefa" class="btn-secundario">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="listaTarefas" aria-live="polite">
+                </div>
+            </section>
+
+            <section class="secao-cuidados" aria-labelledby="tituloHistorico">
+                <div class="cabecalho-secao">
+                    <h3 id="tituloHistorico">Histórico de Cuidados e Manutenções</h3>
+                    <button type="button" id="btnNovoHistorico" class="btn-secundario">
+                        Registrar Cuidado no Histórico
+                    </button>
+                </div>
+
+                <div class="cadastro" id="secaoFormHistorico" hidden>
+                    <h4 id="tituloFormularioHistorico">Registrar Cuidado Realizado</h4>
+                    <form id="formCadastroHistorico" aria-labelledby="tituloFormularioHistorico">
+                        <label for="dataManutencao">Data realizada *</label>
+                        <input type="date" id="dataManutencao" name="dataManutencao" required>
+
+                        <label for="descricaoManutencao">Procedimento realizado *</label>
+                        <textarea
+                            id="descricaoManutencao"
+                            name="descricaoManutencao"
+                            rows="3"
+                            placeholder="Ex.: Adubação orgânica dos canteiros aromáticos e limpeza das placas em Braille."
+                            required
+                        ></textarea>
+
+                        <div class="acoes">
+                            <button type="submit" id="btnSalvarHistorico" class="btn-principal">Salvar no Histórico</button>
+                            <button type="button" id="btnCancelarHistorico" class="btn-secundario">Cancelar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="listaHistorico" aria-live="polite">
+                </div>
             </section>
         </div>
     </main>
 
     <footer id="rodapeGlobal">
         <div class="footer-container">
-            <p>&copy; 2026 Plantae Acessível - Desenvolvido com foco em acessibilidade botânica.</p>
-            <p>CEFET-MG - Campus VII Timóteo</p>
+            <p>&copy; 2026 Plantae Acessível — Jardim Sensorial — CREIA / ADEVITA (Parceria UFCIMG Timóteo)</p>
+            <p>Desenvolvido com foco em acessibilidade botânica e inclusão sensorial.</p>
         </div>
     </footer>
+
+    <script src="js/auth.js"></script>
     <script src="js/tarefas.js"></script>
 </body>
 </html>

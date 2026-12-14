@@ -1,5 +1,6 @@
 package com.cefet.plantae_acessivel.controller;
 
+import com.cefet.plantae_acessivel.dto.LotePlantasResultadoDTO;
 import com.cefet.plantae_acessivel.dto.PlantaDTO;
 import com.cefet.plantae_acessivel.service.PlantaService;
 import jakarta.validation.Valid;
@@ -33,9 +34,14 @@ public class PlantaController {
         return service.cadastrar(dto);
     }
 
+    @PostMapping("/lote")
+    public LotePlantasResultadoDTO cadastrarEmLote(@RequestBody List<PlantaDTO> plantas) {
+        return service.cadastrarEmLote(plantas);
+    }
+
     @PutMapping("/{id}")
     public PlantaDTO atualizar(@PathVariable Long id, @Valid @RequestBody PlantaDTO dto) {
-        return service.atualizar(id, dto); // Garanta que o PlantaService tem esse método atualizar!
+        return service.atualizar(id, dto);
     }
 
     @DeleteMapping("/{id}")

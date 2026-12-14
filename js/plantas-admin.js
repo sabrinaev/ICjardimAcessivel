@@ -1,149 +1,204 @@
-const API_URL = "https://icjardimacessivel.onrender.com/api/plantas";
-const API_JARDINS = "https://icjardimacessivel.onrender.com/api/jardins";
+const API_PLANTAS = `${PLANTAE_AUTH.API_BASE}/plantas`;
 
 const formCadastro = document.getElementById("formCadastro");
 const formPesquisa = document.getElementById("formPesquisa");
+const inputPesquisa = document.getElementById("pesquisa");
 const listaPlantasDiv = document.getElementById("listaPlantas");
-const selectJardim = document.getElementById("jardimSelect");
-const btnSubmit = formCadastro.querySelector("button[type='submit']");
-
-const secaoCadastroPlanta = formCadastro.closest(".cadastro");
+const btnSubmit = document.getElementById("btnConfirmarPlanta");
+const secaoCadastroPlanta = document.getElementById("secaoCadastroPlanta");
+const tituloCadastro = document.getElementById("tituloCadastro");
 const btnAbrirCadastro = document.getElementById("btnAbrirCadastro");
+const btnCancelarCadastro = document.getElementById("btnCancelarCadastro");
+const feedbackDiv = document.getElementById("feedbackAdminPlanta");
+const menuSuperior = document.getElementById("menuNavegacaoSuperior");
 
 let plantaEmEdicaoId = null;
-let mapaJardins = {};
+
+function exibirFeedback(mensagem, isErro = false) {
+    if (!feedbackDiv) return;
+    feedbackDiv.className = isErro ? "alerta-feedback" : "alerta-sucesso";
+    feedbackDiv.textContent = mensagem;
+    feedbackDiv.hidden = false;
+}
+
+function limparFeedback() {
+    if (!feedbackDiv) return;
+    feedbackDiv.textContent = "";
+    feedbackDiv.hidden = true;
+}
+
+function debounce(fn, ms) {
+    let timer;
+    return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), ms);
+    };
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+    const autorizado = await PLANTAE_AUTH.exigirAutenticacao();
+    if (!autorizado) return;
+
+    PLANTAE_AUTH.renderizarMenuSuperior(menuSuperior, { pagina: "plantas-admin" });
+    await carregarPlantas();
+});
 
 if (btnAbrirCadastro) {
     btnAbrirCadastro.addEventListener("click", () => {
+        limparFeedback();
         plantaEmEdicaoId = null;
         formCadastro.reset();
+        document.getElementById("recebeChuva").checked = true;
+        tituloCadastro.textContent = "Cadastrar Nova Planta";
         btnSubmit.textContent = "Confirmar Cadastro";
 
-        carregarSelectJardins();
-
-        if (secaoCadastroPlanta) {
-            secaoCadastroPlanta.hidden = false;
-            secaoCadastroPlanta.scrollIntoView({ behavior: 'smooth' });
-        }
+        secaoCadastroPlanta.hidden = false;
+        document.getElementById("nome").focus();
     });
 }
 
-// ======================================================
-// 1. CARREGAR JARDINS (SALVA OS NOMES NO DICIONÁRIO)
-// ======================================================
-async function carregarSelectJardins() {
-    try {
-        if (selectJardim) selectJardim.setAttribute("aria-busy", "true");
-
-        const resposta = await fetch(API_JARDINS);
-        if (!resposta.ok) throw new Error("Erro ao buscar jardins");
-        const listaJardins = await resposta.json();
-
-        selectJardim.innerHTML = "<option value=''>Selecione um jardim...</option>";
-        mapaJardins = {};
-
-        if (!listaJardins || listaJardins.length === 0) {
-            selectJardim.innerHTML = "<option value=''>Nenhum jardim cadastrado</option>";
-            return;
-        }
-
-        listaJardins.forEach(jardim => {
-            mapaJardins[jardim.id] = jardim.nome;
-
-            const option = document.createElement("option");
-            option.value = jardim.id;
-            option.textContent = jardim.nome;
-            selectJardim.appendChild(option);
-        });
-
-    } catch (erro) {
-        console.error("Erro ao carregar select de jardins:", erro);
-        selectJardim.innerHTML = "<option value=''>Erro ao carregar jardim</option>";
-    } finally {
-        if (selectJardim) selectJardim.setAttribute("aria-busy", "false");
-    }
+if (btnCancelarCadastro) {
+    btnCancelarCadastro.addEventListener("click", () => {
+        plantaEmEdicaoId = null;
+        formCadastro.reset();
+        secaoCadastroPlanta.hidden = true;
+    });
 }
 
-// ======================================================
-// 2. CARREGAR/LISTAR PLANTAS
-// ======================================================
 async function carregarPlantas(termoPesquisa = "") {
-    try {
-        if (listaPlantasDiv) listaPlantasDiv.setAttribute("aria-busy", "true");
+    if (!listaPlantasDiv) return;
 
-        let url = API_URL;
-        if (termoPesquisa) {
-            url += `?pesquisa=${encodeURIComponent(termoPesquisa)}`;
+    try {
+        listaPlantasDiv.setAttribute("aria-busy", "true");
+
+        let url = API_PLANTAS;
+        const termo = termoPesquisa.trim();
+        if (termo !== "") {
+            url += `?pesquisa=${encodeURIComponent(termo)}`;
         }
 
         const resposta = await fetch(url);
-        if (!resposta.ok) throw new Error("Erro ao buscar plantas");
+        if (!resposta.ok) throw new Error("Erro ao buscar plantas.");
 
         const plantas = await resposta.json();
-        listaPlantasDiv.innerHTML = "";
+        listaPlantasDiv.textContent = "";
 
-        if (plantas.length === 0) {
-            listaPlantasDiv.innerHTML = "<p class='mensagem-status'>Nenhuma planta encontrada.</p>";
+        if (!Array.isArray(plantas) || plantas.length === 0) {
+            const p = document.createElement("p");
+            p.className = "mensagem-status";
+            p.textContent = termo
+                ? "Nenhuma planta encontrada para esta pesquisa."
+                : "Nenhuma planta cadastrada ainda no Jardim Sensorial.";
+            listaPlantasDiv.appendChild(p);
             return;
         }
 
         plantas.forEach(planta => {
-            const plantaCard = document.createElement("div");
-            plantaCard.className = "planta-item";
-
-            const nomeDoJardim = mapaJardins[planta.jardimId] || "Jardim Desconhecido";
-            const nomePlanta = planta.nome || "Sem nome";
-
-            plantaCard.innerHTML = `
-                <div class="item-conteudo">
-                    <strong>${nomePlanta}</strong>
-                    <em>(${planta.nomeCientifico || 'Sem nome científico'})</em>
-                    <br>
-                    <small class="item-localizacao">Jardim: ${nomeDoJardim}</small>
-                    <p class="item-descricao">${planta.descricao || 'Sem descrição.'}</p>
-                </div>
-
-                <div class="acoes">
-                    <button type="button" class="btn-ver" onclick="window.location.href='planta.html?id=${planta.id}'" aria-label="Ver detalhes de ${nomePlanta}">Ver</button>
-                    <button type="button" class="btn-editar" onclick="prepararEdicao(${planta.id})" aria-label="Editar planta ${nomePlanta}">Editar</button>
-                    <button type="button" class="btn-excluir" onclick="excluirPlanta(${planta.id})" aria-label="Excluir planta ${nomePlanta}">Excluir</button>
-                </div>
-            `;
-            listaPlantasDiv.appendChild(plantaCard);
+            listaPlantasDiv.appendChild(criarItemPlantaAdmin(planta));
         });
     } catch (erro) {
-        console.error("Erro ao carregar lista:", erro);
-        listaPlantasDiv.innerHTML = "<p class='mensagem-erro' role='alert'>Erro ao carregar dados do servidor.</p>";
+        console.error("Erro ao listar plantas:", erro);
+        listaPlantasDiv.textContent = "";
+        const p = document.createElement("p");
+        p.className = "mensagem-erro";
+        p.setAttribute("role", "alert");
+        p.textContent = "Erro ao carregar as plantas do servidor.";
+        listaPlantasDiv.appendChild(p);
     } finally {
-        if (listaPlantasDiv) listaPlantasDiv.setAttribute("aria-busy", "false");
+        listaPlantasDiv.setAttribute("aria-busy", "false");
     }
 }
 
-// ======================================================
-// 3. EXCLUIR PLANTA
-// ======================================================
-async function excluirPlanta(id) {
-    if (!confirm("Tem certeza que deseja apagar esta planta do catálogo?")) return;
-    try {
-        const resposta = await fetch(`${API_URL}/${id}`, { method: "DELETE" });
-        if (resposta.ok) {
-            alert("Planta excluída com sucesso!");
-            carregarPlantas();
-        } else {
-            alert("Erro ao tentar excluir a planta.");
+function criarItemPlantaAdmin(planta) {
+    const item = document.createElement("div");
+    item.className = "planta-item";
+
+    const conteudo = document.createElement("div");
+    conteudo.className = "item-conteudo";
+
+    const titulo = document.createElement("strong");
+    titulo.textContent = `#${planta.id} — ${planta.nome || "Sem nome"} `;
+    conteudo.appendChild(titulo);
+
+    const em = document.createElement("em");
+    em.setAttribute("lang", "la");
+    em.textContent = `(${planta.nomeCientifico || "Sem nome científico"})`;
+    conteudo.appendChild(em);
+
+    const infoRega = document.createElement("small");
+    infoRega.className = "item-subtexto";
+    if (planta.intervaloRegaDias && planta.intervaloRegaDias > 0) {
+        const tipoLocal = planta.recebeChuva === false ? "Área coberta" : "Canteiro aberto (recebe chuva)";
+        const proxFmt = planta.dataProximaRega
+            ? PLANTAE_AUTH.formatarDataBr(planta.dataProximaRega)
+            : "hoje";
+        infoRega.textContent = `Ciclo de rega: a cada ${planta.intervaloRegaDias} dia(s) | ${tipoLocal} | Próxima: ${proxFmt}`;
+    } else {
+        infoRega.textContent = `Rega informativa: ${planta.rega || "Sem card automático"}`;
+    }
+    conteudo.appendChild(infoRega);
+
+    const urlNfcCompleta = new URL(`planta.html?id=${planta.id}`, window.location.href).href;
+    const infoNfc = document.createElement("small");
+    infoNfc.className = "item-localizacao";
+    infoNfc.textContent = `URL NFC: planta.html?id=${planta.id}`;
+    conteudo.appendChild(infoNfc);
+
+    const acoes = document.createElement("div");
+    acoes.className = "acoes";
+
+    const btnCopiarNfc = document.createElement("button");
+    btnCopiarNfc.type = "button";
+    btnCopiarNfc.className = "btn-secundario";
+    btnCopiarNfc.textContent = "Copiar NFC";
+    btnCopiarNfc.setAttribute("aria-label", `Copiar link NFC de ${planta.nome}`);
+    btnCopiarNfc.addEventListener("click", async () => {
+        try {
+            await navigator.clipboard.writeText(urlNfcCompleta);
+            exibirFeedback(`Link NFC copiado para ${planta.nome}: ${urlNfcCompleta}`);
+        } catch {
+            exibirFeedback(`Link NFC de ${planta.nome}: ${urlNfcCompleta}`);
         }
-    } catch (erro) {
-        console.error("Erro ao excluir:", erro);
-    }
+    });
+
+    const btnVer = document.createElement("button");
+    btnVer.type = "button";
+    btnVer.className = "btn-ver";
+    btnVer.textContent = "Ver";
+    btnVer.setAttribute("aria-label", `Ver página pública de ${planta.nome}`);
+    btnVer.addEventListener("click", () => {
+        window.location.href = `planta.html?id=${encodeURIComponent(planta.id)}`;
+    });
+
+    const btnEditar = document.createElement("button");
+    btnEditar.type = "button";
+    btnEditar.className = "btn-editar";
+    btnEditar.textContent = "Editar";
+    btnEditar.setAttribute("aria-label", `Editar planta ${planta.nome}`);
+    btnEditar.addEventListener("click", () => prepararEdicao(planta.id));
+
+    const btnExcluir = document.createElement("button");
+    btnExcluir.type = "button";
+    btnExcluir.className = "btn-excluir";
+    btnExcluir.textContent = "Excluir";
+    btnExcluir.setAttribute("aria-label", `Excluir planta ${planta.nome}`);
+    btnExcluir.addEventListener("click", () => excluirPlanta(planta.id, planta.nome));
+
+    acoes.appendChild(btnCopiarNfc);
+    acoes.appendChild(btnVer);
+    acoes.appendChild(btnEditar);
+    acoes.appendChild(btnExcluir);
+
+    item.appendChild(conteudo);
+    item.appendChild(acoes);
+    return item;
 }
 
-// ======================================================
-// 4. PREPARAR EDIÇÃO
-// ======================================================
 async function prepararEdicao(id) {
+    limparFeedback();
     try {
-        const resposta = await fetch(`${API_URL}/${id}`);
-        if (!resposta.ok) throw new Error("Planta não encontrada");
+        const resposta = await fetch(`${API_PLANTAS}/${encodeURIComponent(id)}`);
+        if (!resposta.ok) throw new Error("Planta não encontrada.");
         const planta = await resposta.json();
 
         document.getElementById("nome").value = planta.nome || "";
@@ -153,100 +208,121 @@ async function prepararEdicao(id) {
         document.getElementById("rega").value = planta.rega || "";
         document.getElementById("poda").value = planta.poda || "";
         document.getElementById("imagemUrl").value = planta.imagemUrl || "";
-        if (document.getElementById("luminosidade") && planta.luminosidade) {
+        document.getElementById("videoLibrasUrl").value = planta.videoLibrasUrl || "";
+        document.getElementById("intervaloRegaDias").value =
+            planta.intervaloRegaDias && planta.intervaloRegaDias > 0 ? planta.intervaloRegaDias : "";
+        document.getElementById("recebeChuva").checked = planta.recebeChuva !== false;
+
+        if (planta.luminosidade) {
             document.getElementById("luminosidade").value = planta.luminosidade;
         }
-        if (selectJardim && planta.jardimId) {
-            selectJardim.value = planta.jardimId.toString();
-        }
 
-        plantaEmEdicaoId = id;
+        plantaEmEdicaoId = planta.id;
+        tituloCadastro.textContent = `Editando Planta: ${planta.nome}`;
         btnSubmit.textContent = "Salvar Alterações";
 
-        if (secaoCadastroPlanta) {
-            secaoCadastroPlanta.hidden = false;
-            secaoCadastroPlanta.scrollIntoView({ behavior: 'smooth' });
-        }
+        secaoCadastroPlanta.hidden = false;
+        secaoCadastroPlanta.scrollIntoView({ behavior: "smooth" });
+        document.getElementById("nome").focus();
     } catch (erro) {
-        alert("Erro ao buscar os dados da planta para edição.");
+        exibirFeedback("Não foi possível carregar os dados da planta para edição.", true);
     }
 }
 
-// ======================================================
-// 5. CADASTRAR OU ATUALIZAR PLANTA
-// ======================================================
-formCadastro.addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    if (!selectJardim.value) {
-        alert("Erro: É obrigatório selecionar o jardim de origem.");
+async function excluirPlanta(id, nomePlanta) {
+    if (!confirm(`Tem certeza que deseja excluir "${nomePlanta}" do catálogo do Jardim Sensorial?`)) {
         return;
     }
 
-    const dadosDaPlanta = {
-        id: plantaEmEdicaoId ? plantaEmEdicaoId : null,
-        nome: document.getElementById("nome").value.trim(),
-        nomeCientifico: document.getElementById("cientifico").value.trim(),
-        descricao: document.getElementById("descricao").value.trim(),
-        jardimId: parseInt(selectJardim.value),
-        imagemUrl: document.getElementById("imagemUrl").value.trim() || null,
-        familia: document.getElementById("familia").value.trim() || null,
-        luminosidade: document.getElementById("luminosidade").value || null,
-        rega: document.getElementById("rega").value.trim() || null,
-        poda: document.getElementById("poda").value.trim() || null
-    };
-
     try {
-        formCadastro.setAttribute("aria-busy", "true");
-        let urlRequisicao = API_URL;
-        let metodoRequisicao = "POST";
-
-        if (plantaEmEdicaoId) {
-            urlRequisicao = `${API_URL}/${plantaEmEdicaoId}`;
-            metodoRequisicao = "PUT";
-        }
-
-        const resposta = await fetch(urlRequisicao, {
-            method: metodoRequisicao,
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(dadosDaPlanta)
+        const resposta = await PLANTAE_AUTH.fetchAutenticado(`/plantas/${encodeURIComponent(id)}`, {
+            method: "DELETE"
         });
 
         if (resposta.ok) {
-            alert(plantaEmEdicaoId ? "Planta atualizada com sucesso!" : "Planta cadastrada com sucesso!");
-            formCadastro.reset();
-            plantaEmEdicaoId = null;
-            btnSubmit.textContent = "Confirmar Cadastro";
-
-            if (secaoCadastroPlanta) {
-                secaoCadastroPlanta.hidden = true;
-            }
-
-            await carregarSelectJardins();
-            carregarPlantas();
+            exibirFeedback(`Planta "${nomePlanta}" excluída com sucesso.`);
+            await carregarPlantas(inputPesquisa ? inputPesquisa.value : "");
         } else {
-            alert("Erro ao salvar. Verifique se as informações obrigatórias (Nome, Nome Científico e Descrição) estão preenchidas corretamente.");
+            exibirFeedback("Erro ao tentar excluir a planta. Verifique se há tags vinculadas.", true);
         }
     } catch (erro) {
-        alert("Erro de conexão com o servidor.");
-    } finally {
-        formCadastro.setAttribute("aria-busy", "false");
+        exibirFeedback("Erro de conexão ao tentar excluir a planta.", true);
     }
-});
-
-formPesquisa.addEventListener("submit", function (event) {
-    event.preventDefault();
-    carregarPlantas(document.getElementById("pesquisa").value);
-});
-
-// Inicialização segura das listas
-async function inicializar() {
-    if (secaoCadastroPlanta) {
-        secaoCadastroPlanta.hidden = true;
-    }
-
-    await carregarSelectJardins();
-
-    listaPlantasDiv.innerHTML = "<p class='mensagem-status'>Utilize a barra de pesquisa acima para encontrar as plantas do catálogo.</p>";
 }
-inicializar();
+
+if (formCadastro) {
+    formCadastro.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        limparFeedback();
+
+        const valorIntervalo = document.getElementById("intervaloRegaDias").value.trim();
+        const intervaloParsed = valorIntervalo !== "" ? parseInt(valorIntervalo, 10) : null;
+
+        const dadosDaPlanta = {
+            id: plantaEmEdicaoId || null,
+            nome: document.getElementById("nome").value.trim(),
+            nomeCientifico: document.getElementById("cientifico").value.trim(),
+            descricao: document.getElementById("descricao").value.trim(),
+            familia: document.getElementById("familia").value.trim() || null,
+            luminosidade: document.getElementById("luminosidade").value || null,
+            intervaloRegaDias: intervaloParsed && intervaloParsed > 0 ? intervaloParsed : null,
+            recebeChuva: document.getElementById("recebeChuva").checked,
+            rega: document.getElementById("rega").value.trim() || null,
+            poda: document.getElementById("poda").value.trim() || null,
+            imagemUrl: document.getElementById("imagemUrl").value.trim() || null,
+            videoLibrasUrl: document.getElementById("videoLibrasUrl").value.trim() || null
+        };
+
+        try {
+            formCadastro.setAttribute("aria-busy", "true");
+            btnSubmit.disabled = true;
+
+            const caminho = plantaEmEdicaoId
+                ? `/plantas/${encodeURIComponent(plantaEmEdicaoId)}`
+                : "/plantas";
+            const metodo = plantaEmEdicaoId ? "PUT" : "POST";
+
+            const resposta = await PLANTAE_AUTH.fetchAutenticado(caminho, {
+                method: metodo,
+                body: JSON.stringify(dadosDaPlanta)
+            });
+
+            if (resposta.ok) {
+                const salva = await resposta.json();
+                const editando = Boolean(plantaEmEdicaoId);
+                formCadastro.reset();
+                plantaEmEdicaoId = null;
+                secaoCadastroPlanta.hidden = true;
+
+                exibirFeedback(
+                    editando
+                        ? `Planta "${salva.nome}" atualizada com sucesso!`
+                        : `Planta "${salva.nome}" cadastrada com sucesso! (Link NFC: planta.html?id=${salva.id})`
+                );
+                await carregarPlantas(inputPesquisa ? inputPesquisa.value : "");
+            } else if (resposta.status === 409) {
+                exibirFeedback("Já existe uma planta cadastrada com este nome científico.", true);
+            } else {
+                exibirFeedback("Não foi possível salvar. Verifique Nome, Nome Científico e Descrição.", true);
+            }
+        } catch (erro) {
+            exibirFeedback("Erro de conexão ao salvar a planta.", true);
+        } finally {
+            formCadastro.setAttribute("aria-busy", "false");
+            btnSubmit.disabled = false;
+        }
+    });
+}
+
+if (formPesquisa) {
+    formPesquisa.addEventListener("submit", (event) => {
+        event.preventDefault();
+        carregarPlantas(inputPesquisa ? inputPesquisa.value : "");
+    });
+}
+
+if (inputPesquisa) {
+    inputPesquisa.addEventListener("input", debounce(() => {
+        carregarPlantas(inputPesquisa.value);
+    }, 400));
+}

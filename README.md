@@ -1,27 +1,25 @@
-Plantae Acessível
-O **Plantae Acessível** é um sistema web desenvolvido com foco em acessibilidade. A plataforma permite o gerenciamento completo de jardins, oferecendo recursos interativos para visitantes e ferramentas robustas de gestão para administradores e jardineiros.
+# Plantae Acessível — Jardim Sensorial CREIA / ADEVITA
 
-Funcionalidades
-* **Catálogo Público Dinâmico:** Visitantes podem explorar os jardins e visualizar os detalhes, cuidados e fotos de cada planta.
-* **Acessibilidade:** Suporte planejado para Audiodescrição e Libras (via interface).
-* **Painel de Gestão (Admin/Jardineiro):** * 🌳 **Jardins:** CRUD completo para mapear múltiplos espaços físicos.
-  *  **Plantas:** Gestão de espécies, integrando URLs de imagens e informações de cuidados botânicos.
-  *  **Manutenções:** Registro de atividades realizadas nos jardins.
-  *  **Tarefas:** Controle de demandas pendentes e concluídas com definição de prazos.
-  *  **Tags NFC:** Vínculo inteligente (Filtros em Cascata) entre plantas e identificadores NFC para interação física no jardim.
+O **Plantae Acessível** é uma aplicação web inclusiva desenvolvida na parceria **UFCIMG Timóteo** e **CREIA / ADEVITA**, voltada ao **Jardim Sensorial**. A plataforma oferece consulta autônoma das espécies via Tags NFC para visitantes e um painel enxuto e seguro de cuidados e regas para a equipe responsável.
 
-Tecnologias Utilizadas
+## Funcionalidades
 
-**Front-end:**
-* HTML5, CSS3 e JavaScript Vanilla.
-* Consumo de API via `fetch`.
-**Back-end:**
-* Java 21+
-* Spring Boot (Spring Web, Spring Data JPA, Validation)
-* Banco de Dados: MySQL (Local) / PostgreSQL (Nuvem)
+* **Catálogo Público Unificado (`index.html`):** Tela inicial direta com boas-vindas ao Jardim Sensorial da ADEVITA, busca instantânea acessível e acesso às fichas sensoriais e botânicas de cada planta (`planta.html?id=...`).
+* **Acessibilidade (WCAG):** Audiodescrição nativa em português (Web Speech API), player de vídeo em Libras (canal ADEVITA-MG ou vídeo individual por espécie), widget VLibras, compatibilidade com leitor de tela (TalkBack) e alvos de toque ampliados.
+* **Autenticação Institucional Segura:** Acesso administrativo sem exposição de CPFs nem cadastro público, protegido por credenciais em variáveis de ambiente (`ADMIN_USER`, `ADMIN_PASSWORD`, `AUTH_SECRET`), token assinado (`HMAC-SHA256`) e limite de tentativas contra força bruta.
+* **Cuidados e Regas Inteligentes com Clima de Timóteo-MG:**
+  * Geração automática de cards de rega apenas quando vence o intervalo de dias configurado na planta (`hoje >= próxima rega`), reagendando para `hoje + X dias` ao confirmar.
+  * Sincronização automática com dados diários de precipitação de Timóteo-MG (API gratuita **Open-Meteo**, sem chave): chuvas significativas (`>= 5 mm`) em canteiro aberto contabilizam rega natural e recalculam o próximo card automaticamente, além de contar com botão manual **"Choveu hoje"**.
+  * Tarefas avulsas e histórico unificado de cuidados e manutenções.
+* **Cadastro de Plantas em Lote (`POST /api/plantas/lote`):** Endpoint autenticado para inserção/atualização em massa das espécies (retornando os links `planta.html?id=...` prontos para gravação nos cartões NFC).
 
-## Como Executar o Projeto Localmente
+## Variáveis de Ambiente do Back-end (Render)
 
-1. **Clone o repositório:**
-   ```bash
-   git clone [https://github.com/sabrinaev/ICjardimAcessivel.git](https://github.com/sabrinaev/ICjardimAcessivel.git)
+| Variável | Descrição |
+| :--- | :--- |
+| `DATABASE_URL` | URL JDBC do PostgreSQL (Neon) |
+| `DATABASE_USERNAME` | Usuário do banco PostgreSQL |
+| `DATABASE_PASSWORD` | Senha do banco PostgreSQL |
+| `ADMIN_USER` | Usuário institucional de acesso ao Painel de Gestão |
+| `ADMIN_PASSWORD` | Senha institucional de acesso ao Painel de Gestão |
+| `AUTH_SECRET` | Segredo aleatório (mín. 16 caracteres) para assinatura dos tokens |
